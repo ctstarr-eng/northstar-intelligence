@@ -1,33 +1,79 @@
 ---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
 import { site, nav } from '../site.config';
+import { serviceSummaries } from '../data/services';
+import { industries } from '../data/industries';
 import { url } from '../lib/url';
 const year = new Date().getFullYear();
-const socials = Object.entries(site.social).filter(([, v]) => v);
+const socials = Object.entries(site.social).filter(([, v]) => v) as [string, string][];
+const socialNames: Record<string, string> = { linkedin: 'LinkedIn', x: 'X', facebook: 'Facebook', instagram: 'Instagram' };
+const { email, phone, location } = site.contact;
 ---
-<footer class="ftr">
-  <div class="container cols">
-    <div>
-      <strong>{site.name}</strong>
-      <p class="muted">{site.tagline}</p>
-      <a href={`mailto:${site.email}`}>{site.email}</a>
+<footer class="site-footer on-dark">
+  <div class="container top">
+    <div class="brand-col">
+      <a href={url()} class="brand" aria-label="Northstar Intelligence, home"><Logo tone="light" size="md" /></a>
+      <p class="tagline">{site.tagline}</p>
+      <p class="pos">{site.positioning}</p>
+      <a class="btn btn-primary" href={url('contact')}>Request a Free Audit <Icon name="arrow" /></a>
     </div>
-    <nav aria-label="Footer">
-      {nav.map((i) => <a href={url(i.href)}>{i.label}</a>)}
-      <a href={url('contact')}>Contact</a>
+
+    <nav class="col" aria-label="Company">
+      <h2>Company</h2>
+      <ul>
+        <li><a href={url()}>Home</a></li>
+        {nav.map((n) => <li><a href={url(n.href)}>{n.label}</a></li>)}
+        <li><a href={url('contact')}>Free Audit</a></li>
+      </ul>
     </nav>
-    {socials.length > 0 && (
-      <div class="social">
-        {socials.map(([k, v]) => <a href={v} rel="noopener" target="_blank">{k}</a>)}
-      </div>
-    )}
+
+    <nav class="col" aria-label="Services">
+      <h2>Services</h2>
+      <ul>{serviceSummaries.map((s) => <li><a href={url(`services#${s.anchor}`)}>{s.title}</a></li>)}</ul>
+    </nav>
+
+    <nav class="col" aria-label="Industries">
+      <h2>Industries</h2>
+      <ul>{industries.map((i) => <li><a href={url(i.href ?? `industries#${i.id}`)}>{i.name}</a></li>)}</ul>
+    </nav>
+
+    <div class="col">
+      <h2>Contact</h2>
+      <ul class="contact">
+        <li><Icon name="mail" size={18} />{email ? <a href={`mailto:${email}`}>{email}</a> : <span class="ph">Email address</span>}</li>
+        <li><Icon name="phone" size={18} />{phone ? <a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a> : <span class="ph">Phone number</span>}</li>
+        <li><Icon name="pin" size={18} />{location ? <span>{location}</span> : <span class="ph">Location / service area</span>}</li>
+      </ul>
+      {socials.length > 0 && (
+        <ul class="social">{socials.map(([k, v]) => <li><a href={v} target="_blank" rel="noopener">{socialNames[k] ?? k}</a></li>)}</ul>
+      )}
+    </div>
   </div>
-  <div class="container legal muted">© {year} {site.name}. All rights reserved.</div>
+
+  <div class="container bottom">
+    <p>© {year} {site.name}. All rights reserved.</p>
+    <p class="tm">ChatGPT, Google, and Perplexity are trademarks of their respective owners. {site.name} is independent and not affiliated with, endorsed by, or able to control any search or AI platform.</p>
+  </div>
 </footer>
 <style>
-  .ftr { border-top: 1px solid var(--line); padding: 3.5rem 0 2rem; background: var(--bg-2); font-size: .95rem; }
-  .cols { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2rem; }
-  nav, .social { display: flex; flex-direction: column; gap: .5rem; }
-  nav a, .social a { color: var(--muted); text-transform: capitalize; }
-  .legal { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); font-size: .85rem; }
-  @media (max-width: 700px) { .cols { grid-template-columns: 1fr; } }
+  .site-footer { border-top: 1px solid var(--line-dark); padding-top: clamp(3.5rem, 7vw, 5.5rem); font-size: .92rem; }
+  .top { display: grid; grid-template-columns: 1.5fr repeat(4, 1fr); gap: 2.5rem 2rem; padding-bottom: 3.5rem; }
+  .brand { display: inline-flex; text-decoration: none; }
+  .tagline { color: var(--cloud); font: 600 1.05rem/1.4 var(--font-head); margin: 1.6rem 0 .5rem; max-width: 18rem; }
+  .pos { font-family: var(--font-display); font-size: .78rem; letter-spacing: .04em; color: var(--silver); opacity: .8; margin-bottom: 1.6rem; max-width: 18rem; }
+  h2 { font: 500 .72rem/1 var(--font-display); letter-spacing: .2em; text-transform: uppercase; color: var(--ice); margin-bottom: 1.25rem; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .65rem; }
+  .col a { color: var(--silver); text-decoration: none; transition: color .2s; }
+  .col a:hover { color: var(--cloud); text-decoration: underline; text-underline-offset: 3px; }
+  .contact li { display: flex; gap: .6rem; align-items: flex-start; line-height: 1.45; }
+  .contact :global(.icon) { flex: none; margin-top: 1px; color: var(--slate-text); }
+  .ph { color: #E8C98E; border-bottom: 1px dashed rgba(232, 201, 142, .55); }
+  .social { margin-top: 1.4rem; }
+  .bottom { border-top: 1px solid var(--line-dark); padding-block: 1.6rem 2.2rem; display: flex; justify-content: space-between; gap: 1rem 3rem; flex-wrap: wrap; font-size: .8rem; color: var(--silver); }
+  .bottom p { margin: 0; opacity: .75; }
+  .tm { max-width: 46rem; }
+  @media (max-width: 1080px) { .top { grid-template-columns: 1fr 1fr 1fr; } .brand-col { grid-column: 1 / -1; } }
+  @media (max-width: 640px) { .top { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 420px) { .top { grid-template-columns: 1fr; } }
 </style>

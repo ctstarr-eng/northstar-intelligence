@@ -1,0 +1,30 @@
+---
+import Starfield from './Starfield.astro';
+import StarMark from './StarMark.astro';
+interface Props { eyebrow: string; title: string; lead?: string; seed?: number; }
+const { eyebrow, title, lead, seed = 11 } = Astro.props;
+---
+<section class="page-hero on-dark">
+  <Starfield count={90} seed={seed} />
+  <svg class="arcs" viewBox="0 0 800 400" aria-hidden="true" focusable="false">
+    <ellipse cx="640" cy="200" rx="300" ry="120" transform="rotate(-14 640 200)" />
+    <ellipse cx="640" cy="200" rx="190" ry="76" transform="rotate(-14 640 200)" />
+  </svg>
+  <StarMark size={120} class="hero-mark" />
+  <div class="container inner">
+    <span class="eyebrow">{eyebrow}</span>
+    <h1>{title}</h1>
+    {lead && <p class="lead">{lead}</p>}
+    <slot />
+  </div>
+  <div class="horizon" aria-hidden="true"></div>
+</section>
+<style>
+  .page-hero { position: relative; overflow: hidden; padding-block: clamp(4.5rem, 10vw, 7.5rem) clamp(4rem, 8vw, 6rem); isolation: isolate; }
+  .inner { position: relative; z-index: 2; }
+  .inner h1 { max-width: 16ch; font-size: clamp(2.3rem, 5vw, 3.9rem); }
+  .arcs { position: absolute; right: -6%; top: 0; width: min(62vw, 820px); height: 100%; fill: none; stroke: var(--silver); stroke-opacity: .12; stroke-width: 1; z-index: 0; }
+  .page-hero :global(.hero-mark) { position: absolute; right: clamp(2rem, 14vw, 15rem); top: 50%; transform: translateY(-50%); opacity: .9; z-index: 1; filter: drop-shadow(0 0 24px rgba(140, 203, 255, .25)); }
+  .horizon { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(140, 203, 255, .45), transparent); }
+  @media (max-width: 860px) { .page-hero :global(.hero-mark) { display: none; } .arcs { opacity: .6; } }
+</style>

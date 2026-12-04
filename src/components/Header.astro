@@ -1,53 +1,107 @@
 ---
-import { site, nav } from '../site.config';
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { nav } from '../site.config';
 import { url } from '../lib/url';
-const current = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '');
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const path = Astro.url.pathname.slice(base.length).replace(/\/$/, '') || '/';
+const isActive = (href: string) => path === `/${href}` || path.startsWith(`/${href}/`);
 ---
-<header class="hdr">
+<header class="site-header" data-header>
   <div class="container bar">
-    <a class="brand" href={url()}>
-      <img src={url('favicon.svg')} alt="" width="28" height="28" />
-      <span>{site.name}</span>
+    <a class="brand" href={url()} aria-label="Northstar Intelligence, home">
+      <Logo tone="light" size="md" />
     </a>
-    <button class="menu-btn" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
-      <span></span><span></span>
+    <nav class="nav" aria-label="Primary">
+      <ul>
+        {nav.map((item) => (
+          <li><a href={url(item.href)} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a></li>
+        ))}
+      </ul>
+      <a class="btn btn-primary nav-cta" href={url('contact')} aria-current={isActive('contact') ? 'page' : undefined}>Free Audit</a>
+    </nav>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
+      <span class="sr-only" data-menu-label>Open menu</span>
+      <span class="bars" aria-hidden="true"><span></span><span></span></span>
     </button>
-    <nav id="site-nav" class="nav">
-      {nav.map((item) => (
-        <a href={url(item.href)} aria-current={current.startsWith('/' + item.href) ? 'page' : undefined}>{item.label}</a>
-      ))}
-      <a class="btn btn-primary cta" href={url('contact')}>Book a free audit</a>
+  </div>
+
+  <div class="mobile-menu" id="mobile-menu" hidden data-menu>
+    <nav class="container" aria-label="Mobile">
+      <ul>
+        <li><a href={url()} aria-current={path === '/' ? 'page' : undefined}>Home</a></li>
+        {nav.map((item) => (
+          <li><a href={url(item.href)} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}<Icon name="arrow" size={20} /></a></li>
+        ))}
+      </ul>
+      <a class="btn btn-primary" href={url('contact')}>Request a Free AI Search Audit <Icon name="arrow" /></a>
     </nav>
   </div>
 </header>
 
 <script>
-  const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
-  const nav = document.getElementById('site-nav');
-  btn?.addEventListener('click', () => {
-    const open = btn.getAttribute('aria-expanded') === 'true';
-    btn.setAttribute('aria-expanded', String(!open));
-    nav?.classList.toggle('open', !open);
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const toggle = header.querySelector<HTMLButtonElement>('[data-menu-toggle]')!;
+  const menu = header.querySelector<HTMLElement>('[data-menu]')!;
+  const label = header.querySelector<HTMLElement>('[data-menu-label]')!;
+
+  const setOpen = (open: boolean) => {
+    toggle.setAttribute('aria-expanded', String(open));
+    label.textContent = open ? 'Close menu' : 'Open menu';
+    menu.hidden = !open;
+    header.classList.toggle('menu-open', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+    if (open) menu.querySelector<HTMLElement>('a')?.focus();
+  };
+  toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !menu.hidden) { setOpen(false); toggle.focus(); }
   });
+  window.matchMedia('(min-width: 961px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
+
+  const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
 </script>
 
 <style>
-  .hdr { position: sticky; top: 0; z-index: 50; background: rgba(11,14,19,.82); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
-  .bar { display: flex; align-items: center; justify-content: space-between; height: 68px; }
-  .brand { display: flex; align-items: center; gap: .6rem; color: var(--text); font-weight: 700; font-size: 1.05rem; }
-  .brand:hover { text-decoration: none; }
-  .nav { display: flex; align-items: center; gap: 1.6rem; }
-  .nav a:not(.btn) { color: var(--muted); font-size: .95rem; }
-  .nav a:not(.btn):hover, .nav a[aria-current='page'] { color: var(--text); text-decoration: none; }
-  .cta { padding: .6rem 1.1rem; font-size: .9rem; }
-  .menu-btn { display: none; background: none; border: 0; padding: .5rem; cursor: pointer; }
-  .menu-btn span { display: block; width: 22px; height: 2px; background: var(--text); margin: 5px 0; }
-  @media (max-width: 900px) {
-    .menu-btn { display: block; }
-    .nav { display: none; position: absolute; top: 68px; left: 0; right: 0; flex-direction: column; align-items: stretch;
-      gap: 0; background: var(--bg-2); border-bottom: 1px solid var(--line); padding: .5rem 1.25rem 1.25rem; }
-    .nav.open { display: flex; }
-    .nav a:not(.btn) { padding: .8rem 0; border-bottom: 1px solid var(--line); }
-    .cta { margin-top: 1rem; justify-content: center; }
+  .site-header {
+    position: sticky; top: 0; z-index: 100; height: var(--header-h);
+    background: var(--navy); backdrop-filter: saturate(140%) blur(14px); -webkit-backdrop-filter: saturate(140%) blur(14px);
+    border-bottom: 1px solid transparent; transition: border-color .3s, background .3s;
+  }
+  .site-header.scrolled, .site-header.menu-open { border-bottom-color: var(--line-dark); background: rgba(7, 20, 38, .92); }
+  .bar { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
+  .brand { text-decoration: none; display: inline-flex; }
+  .nav { display: flex; align-items: center; gap: 2.4rem; }
+  .nav ul { display: flex; gap: 2.1rem; list-style: none; margin: 0; padding: 0; }
+  .nav ul a {
+    position: relative; color: var(--silver); text-decoration: none; font-size: .93rem; font-weight: 500; padding: .5rem 0;
+    transition: color .2s;
+  }
+  .nav ul a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--ice); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease); }
+  .nav ul a:hover, .nav ul a[aria-current='page'] { color: var(--cloud); }
+  .nav ul a:hover::after, .nav ul a[aria-current='page']::after { transform: scaleX(1); }
+  .nav-cta { min-height: 40px; padding: .55rem 1.05rem; font-size: .88rem; }
+
+  .menu-toggle { display: none; width: 46px; height: 46px; margin-right: -10px; background: none; border: 0; cursor: pointer; place-items: center; }
+  .bars { display: grid; gap: 7px; width: 22px; }
+  .bars span { height: 1.5px; background: var(--cloud); transition: transform .3s var(--ease); }
+  .menu-open .bars span:first-child { transform: translateY(4.25px) rotate(45deg); }
+  .menu-open .bars span:last-child { transform: translateY(-4.25px) rotate(-45deg); }
+
+  .mobile-menu { position: fixed; inset: var(--header-h) 0 0 0; background: var(--navy); overflow-y: auto; }
+  .mobile-menu nav { padding-block: 1.5rem 3rem; display: grid; gap: 2rem; }
+  .mobile-menu ul { list-style: none; padding: 0; margin: 0; }
+  .mobile-menu li a {
+    display: flex; justify-content: space-between; align-items: center; padding: 1.1rem 0; border-bottom: 1px solid var(--line-dark);
+    color: var(--cloud); text-decoration: none; font: 600 1.45rem/1.2 var(--font-head); letter-spacing: -0.01em;
+  }
+  .mobile-menu li a :global(.icon) { color: var(--silver); }
+  .mobile-menu li a[aria-current='page'] { color: var(--ice); }
+
+  @media (max-width: 960px) {
+    .nav { display: none; }
+    .menu-toggle { display: grid; }
   }
 </style>

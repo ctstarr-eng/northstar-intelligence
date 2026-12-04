@@ -1,0 +1,28 @@
+---
+import StarMark from './StarMark.astro';
+import { site } from '../site.config';
+interface Props { tone?: 'light' | 'dark'; size?: 'sm' | 'md' | 'lg'; class?: string; }
+const { tone = 'light', size = 'md', class: cls } = Astro.props;
+const mark = { sm: 26, md: 34, lg: 48 }[size];
+---
+<span class:list={['logo', `logo-${tone}`, `logo-${size}`, cls]}>
+  <StarMark size={mark} tone={tone} />
+  <span class="logo-word" aria-label={site.name}>
+    <span class="logo-name" aria-hidden="true">Northstar</span>
+    <span class="logo-sub" aria-hidden="true">Intelligence</span>
+  </span>
+</span>
+<style>
+  .logo { display: inline-flex; align-items: center; gap: .7rem; line-height: 1; }
+  .logo-word { display: flex; flex-direction: column; gap: .32em; }
+  .logo-name { font-family: var(--font-head); font-weight: 800; letter-spacing: .16em; text-transform: uppercase; font-size: 1.02rem; }
+  .logo-sub { font-family: var(--font-display); font-weight: 500; letter-spacing: .44em; text-transform: uppercase; font-size: .58rem; }
+  .logo-light .logo-name { color: var(--cloud); }
+  .logo-light .logo-sub { color: var(--silver); }
+  .logo-dark .logo-name { color: var(--navy); }
+  .logo-dark .logo-sub { color: var(--slate-text); }
+  .logo-sm .logo-name { font-size: .9rem; }
+  .logo-sm .logo-sub { font-size: .52rem; }
+  .logo-lg .logo-name { font-size: 1.35rem; }
+  .logo-lg .logo-sub { font-size: .72rem; }
+</style>

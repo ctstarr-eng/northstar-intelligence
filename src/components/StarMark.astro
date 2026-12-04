@@ -1,0 +1,20 @@
+---
+// The Northstar symbol: an elongated four-point star (true north) with a
+// secondary diagonal star. `tone` adapts it for dark or light backgrounds.
+interface Props { size?: number; tone?: 'light' | 'dark'; class?: string; ring?: boolean; }
+const { size = 32, tone = 'light', class: cls, ring = false } = Astro.props;
+const id = `ns${Math.random().toString(36).slice(2, 8)}`;
+const main = tone === 'light' ? [`#FFFFFF`, `#C7D1DC`] : [`#10243D`, `#071426`];
+const accent = tone === 'light' ? '#8CCBFF' : '#667789';
+---
+<svg class:list={['star-mark', cls]} width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id={`${id}g`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color={main[0]} />
+      <stop offset="1" stop-color={main[1]} />
+    </linearGradient>
+  </defs>
+  {ring && <circle cx="50" cy="50" r="30" fill="none" stroke={accent} stroke-opacity="0.45" stroke-width="1" />}
+  <path d="M50 38 L65 35 L62 50 L65 65 L50 62 L35 65 L38 50 L35 35 Z" fill={accent} opacity="0.9" />
+  <path d="M50 1 L55.5 44.5 L86 50 L55.5 55.5 L50 99 L44.5 55.5 L14 50 L44.5 44.5 Z" fill={`url(#${id}g)`} />
+</svg>

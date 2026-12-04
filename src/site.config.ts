@@ -1,28 +1,46 @@
-// ─────────────────────────────────────────────────────────────
-// EDIT THIS FILE FIRST. Every page reads its company details from here.
-// ─────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// Northstar Intelligence: site-wide settings.
+// Business details, contact info, social links and the form endpoint all live
+// here. Edit this file first. Empty strings are hidden or shown as placeholders.
+// ─────────────────────────────────────────────────────────────────────────────
+
 export const site = {
-  name: 'Your Company',
-  tagline: 'AI that costs less, runs faster, and actually works.',
+  name: 'Northstar Intelligence',
+  shortName: 'Northstar',
+  tagline: 'A Clearer Path Through the Digital Universe.',
+  positioning: 'Strategic clarity. Intelligent optimization. Better digital visibility.',
   description:
-    'We audit and optimize AI systems: cutting model spend, reducing latency, and raising output quality with measurable results.',
-  email: 'hello@example.com',
-  // Sign up free at https://formspree.io, create a form, and paste its ID here
-  // (the part after /f/). Until then the contact form falls back to email.
-  formspreeId: '',
-  bookingUrl: '', // e.g. a Calendly link; leave blank to hide the button
+    'Northstar Intelligence is an AI Search Optimization and digital strategy consultancy helping businesses strengthen their visibility and credibility across AI-powered and traditional search.',
+
+  contact: {
+    email: '', // e.g. 'hello@northstarintelligence.com'
+    phone: '', // e.g. '(555) 123-4567'
+    location: '', // e.g. 'Based in Austin, Texas · Serving businesses nationwide'
+    // Shown on the contact page under "What happens next". Leave blank until you
+    // know a turnaround you can reliably meet.
+    responseTime: '', // e.g. 'within 3 business days'
+  },
+
   social: {
     linkedin: '',
     x: '',
-    github: '',
+    facebook: '',
+    instagram: '',
+  },
+
+  form: {
+    // The free-audit form POSTs JSON to this URL. Set it with the
+    // PUBLIC_FORM_ENDPOINT environment variable (see README). Never put an API
+    // key or secret here: everything in this file is visible in the browser.
+    endpoint: import.meta.env.PUBLIC_FORM_ENDPOINT ?? '',
   },
 };
 
 export const nav = [
   { label: 'Services', href: 'services' },
+  { label: 'Industries', href: 'industries' },
   { label: 'Process', href: 'process' },
-  { label: 'Case studies', href: 'case-studies' },
-  { label: 'Pricing', href: 'pricing' },
-  { label: 'Insights', href: 'insights' },
   { label: 'About', href: 'about' },
 ];
+
+export const auditCta = { label: 'Request a Free AI Search Audit', href: 'contact' };

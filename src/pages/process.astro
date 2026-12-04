@@ -1,49 +1,136 @@
 ---
 import Base from '../layouts/Base.astro';
-import CTA from '../components/CTA.astro';
-import { process } from '../data/services';
-const faqs = [
-  { q: 'Do you need access to our production systems?', a: 'For the audit we usually need read access to usage logs and billing data, plus a sample of real requests. We can work under your NDA and inside your cloud account so data never leaves it.' },
-  { q: 'Which AI providers do you work with?', a: 'We are vendor-neutral and work with the major hosted model providers as well as open-weight models you run yourself. Recommendations are based on test results on your data, not partnerships.' },
-  { q: 'What if the audit finds nothing worth fixing?', a: 'Then we tell you that. You keep the findings report and owe nothing beyond the audit.' },
-  { q: 'Will our team be able to maintain the changes?', a: 'Yes. Hand-off includes documentation, evaluation suites, dashboards, and a training session. We build inside your codebase, not a proprietary platform.' },
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import StarMark from '../components/StarMark.astro';
+import AuditCTA from '../components/AuditCTA.astro';
+import { processDetail } from '../data/process';
+
+const notNeeded = [
+  'Move your website to a new host',
+  'Rebuild or redesign your website',
+  'Replace your current website provider',
+  'Give us control of your website',
+];
+const principles = [
+  { t: 'Tailored', d: 'Recommendations reflect your business, your market, and your customers, not a generic checklist.' },
+  { t: 'Prioritized', d: 'We rank actions by likely impact and effort, so limited time and budget go where they count.' },
+  { t: 'Implementable', d: 'Each recommendation is specific enough for your team or provider to act on without guesswork.' },
+  { t: 'Verifiable', d: 'We compare results against the original baseline and report observed changes honestly.' },
 ];
 ---
-<Base title="Process" description="How an AI optimization engagement works: audit, plan, optimize, measure.">
-  <section class="page-hero container">
-    <span class="eyebrow">Process</span>
-    <h1>Measure first. Change second. Prove it third.</h1>
-    <p class="lead">Every recommendation is tied to a metric agreed up front, so the result of the engagement is a number, not an opinion.</p>
-  </section>
-  <section class="container timeline">
-    {process.map((p) => (
-      <div class="t-item">
-        <span class="num">{p.step}</span>
-        <div class="card">
-          <h2>{p.title} <small class="muted">· {p.time}</small></h2>
-          <p class="muted">{p.text}</p>
-        </div>
+<Base title="Our Process" description="How Northstar Intelligence works: consultation, assessment, findings, strategy, implementation coordination, and post-implementation review, alongside your existing website provider.">
+  <PageHero
+    eyebrow="Our process"
+    title="A clear, collaborative path from first conversation to measured review."
+    lead="Six stages, each with a defined purpose and a clear role for you. We work alongside your team and your existing website provider."
+    seed={33}
+  />
+
+  <section class="section on-white" aria-labelledby="stages-title">
+    <div class="container stages-wrap">
+      <div class="stages-intro">
+        <span class="eyebrow" data-reveal>The client experience</span>
+        <h2 id="stages-title" data-reveal>Six stages.</h2>
+        <p class="lead" data-reveal>You always know what happens next, what we need from you, and what you’ll receive.</p>
       </div>
-    ))}
-  </section>
-  <section class="section">
-    <div class="container prose">
-      <span class="eyebrow">FAQ</span>
-      <h2>Common questions</h2>
-      {faqs.map((f) => (
-        <details class="card faq"><summary>{f.q}</summary><p class="muted">{f.a}</p></details>
-      ))}
+      <ol class="stages">
+        {processDetail.map((s, i) => (
+          <li data-reveal>
+            <span class="node" aria-hidden="true"><StarMark size={20} tone="light" /></span>
+            <div class="body">
+              <span class="mono n">Stage {String(i + 1).padStart(2, '0')}</span>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+              <p class="you"><span class="mono">Your role</span>{s.you}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
-  <CTA />
+
+  <section class="section on-dark alongside" aria-labelledby="alongside-title">
+    <div class="container two">
+      <div>
+        <span class="eyebrow" data-reveal>Working with your provider</span>
+        <h2 id="alongside-title" data-reveal>We work alongside the people who already run your website.</h2>
+        <p class="lead" data-reveal>Northstar Intelligence does not need to host, rebuild, or directly code your website. We provide clear, specific recommendations, and we can coordinate with your web developer, agency, or in-house team to see them implemented correctly.</p>
+        <div class="no" data-reveal>
+          <span class="mono label">You don’t need to</span>
+          <ul>{notNeeded.map((n) => <li><Icon name="minus" size={16} />{n}</li>)}</ul>
+        </div>
+      </div>
+
+      <figure class="triad" data-reveal aria-label="Diagram: Northstar Intelligence connects your business and your website provider. Your business shares goals and approves changes; Northstar provides findings, specifications and checks; your provider implements changes.">
+        <div class="party you-node"><Icon name="briefcase" size={22} /><strong>Your business</strong><span>Goals, knowledge, approvals</span></div>
+        <div class="link" aria-hidden="true"><span></span></div>
+        <div class="party ns"><StarMark size={30} /><strong>Northstar Intelligence</strong><span>Findings, specifications, quality checks</span></div>
+        <div class="link" aria-hidden="true"><span></span></div>
+        <div class="party provider"><Icon name="code" size={22} /><strong>Your website provider</strong><span>Implements the agreed changes</span></div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section on-cloud" aria-labelledby="principles-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow" data-reveal>Our recommendations</span>
+          <h2 id="principles-title" data-reveal>Practical, specific, and tailored to you.</h2>
+        </div>
+        <p class="lead" data-reveal>A recommendation is only useful if it can be acted on. Every one we make is held to four standards.</p>
+      </div>
+      <ul class="principles">
+        {principles.map((p, i) => (
+          <li data-reveal style={`--d:${i * 0.07}s`}><span class="mono">0{i + 1}</span><h3>{p.t}</h3><p class="muted">{p.d}</p></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <AuditCTA title="Start with a complimentary initial assessment." text="Share your website and we’ll identify potential opportunities and areas for improvement, then discuss whether deeper work makes sense." />
 </Base>
+
 <style>
-  .timeline { display: grid; gap: 1.25rem; max-width: 52rem; }
-  .t-item { display: grid; grid-template-columns: 60px 1fr; gap: 1rem; align-items: start; }
-  .num { font: 700 1.4rem var(--mono); color: var(--accent); padding-top: 1.6rem; }
-  .t-item h2 { font-size: 1.4rem; }
-  .t-item small { font-weight: 400; font-size: .95rem; }
-  .faq { margin: .75rem 0; padding: 1.1rem 1.4rem; }
-  .faq summary { cursor: pointer; font-weight: 600; }
-  .faq p { margin: .8rem 0 0; }
+  .stages-wrap { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: start; }
+  .stages-intro { position: sticky; top: calc(var(--header-h) + 2.5rem); }
+  .stages { list-style: none; margin: 0; padding: 0; position: relative; }
+  .stages::before { content: ''; position: absolute; left: 19px; top: 8px; bottom: 8px; width: 1px; background: linear-gradient(180deg, var(--navy), var(--line-light-strong)); }
+  .stages li { display: grid; grid-template-columns: 40px 1fr; gap: 1.6rem; padding-bottom: 2.6rem; position: relative; }
+  .stages li:last-child { padding-bottom: 0; }
+  .node { width: 40px; height: 40px; display: grid; place-items: center; background: var(--navy); position: relative; }
+  .n { font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--slate-text); }
+  .stages h3 { font-size: 1.4rem; margin: .35rem 0 .6rem; }
+  .you { margin-top: 1rem; padding: .8rem 1rem; background: var(--cloud); border-left: 2px solid var(--navy); font-size: .92rem; display: flex; gap: .75rem; flex-wrap: wrap; align-items: baseline; }
+  .you .mono { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--slate-text); }
+  @media (max-width: 960px) { .stages-wrap { grid-template-columns: 1fr; } .stages-intro { position: static; } }
+
+  .two { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(3rem, 6vw, 6rem); align-items: center; }
+  .no { margin-top: 2.2rem; border-top: 1px solid var(--line-dark); padding-top: 1.5rem; }
+  .label { display: block; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--ice); margin-bottom: 1rem; }
+  .no ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .75rem 1.5rem; }
+  .no li { display: flex; gap: .6rem; align-items: center; color: var(--cloud); font-size: .95rem; }
+  .no :global(.icon) { color: var(--silver); flex: none; }
+  .triad { margin: 0; display: grid; justify-items: stretch; }
+  .party { display: grid; grid-template-columns: auto 1fr; column-gap: 1rem; align-items: center; padding: 1.25rem 1.4rem; border: 1px solid var(--line-dark-strong); background: rgba(16, 36, 61, .6); }
+  .party > :global(:first-child) { grid-row: span 2; color: var(--ice); }
+  .party strong { color: var(--cloud); font-family: var(--font-head); }
+  .party span { font-size: .86rem; color: var(--silver); }
+  .ns { border-color: rgba(140, 203, 255, .55); background: linear-gradient(180deg, rgba(140, 203, 255, .1), rgba(16, 36, 61, .6)); }
+  .link { height: 44px; display: grid; place-items: center; }
+  .link span { width: 1px; height: 100%; background: repeating-linear-gradient(180deg, var(--ice) 0 4px, transparent 4px 9px); opacity: .7; }
+  @media (max-width: 960px) { .two { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .no ul { grid-template-columns: 1fr; } }
+
+  .principles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--navy); }
+  .principles li { padding: 1.8rem 1.5rem 0 0; }
+  .principles li + li { padding-left: 1.5rem; border-left: 1px solid var(--line-light); }
+  .principles .mono { font-size: .78rem; color: var(--slate-text); }
+  .principles h3 { font-size: 1.3rem; margin: .8rem 0 .5rem; }
+  @media (max-width: 960px) {
+    .principles { grid-template-columns: 1fr 1fr; row-gap: 2rem; }
+    .principles li:nth-child(odd) { padding-left: 0; border-left: 0; }
+  }
+  @media (max-width: 520px) { .principles { grid-template-columns: 1fr; } .principles li + li { padding-left: 0; border-left: 0; } }
 </style>

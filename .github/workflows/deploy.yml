@@ -31,6 +31,9 @@ jobs:
           # Pages gives a URL like https://user.github.io/repo/ — split it into site + base.
           SITE_URL: ${{ steps.pages.outputs.origin }}
           BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+          # Free-audit form endpoint. Set it under Settings → Secrets and variables
+          # → Actions → Variables → PUBLIC_FORM_ENDPOINT. It is public, not a secret.
+          PUBLIC_FORM_ENDPOINT: ${{ vars.PUBLIC_FORM_ENDPOINT }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

@@ -1,32 +1,171 @@
 ---
 import Base from '../layouts/Base.astro';
-import CTA from '../components/CTA.astro';
-import { services } from '../data/services';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import AuditCTA from '../components/AuditCTA.astro';
+import { serviceDetails } from '../data/services';
+
+const layers = [
+  { name: 'Continuity', note: 'Keeping it accurate over time', items: ['Implementation Coordination', 'Ongoing Visibility Reviews'] },
+  { name: 'Context', note: 'Understanding your market', items: ['Competitor Analysis'] },
+  { name: 'Substance', note: 'What your business says and proves', items: ['Website Content Optimization', 'Business Authority and Expertise'] },
+  { name: 'Foundation', note: 'What search systems can read', items: ['Technical SEO', 'Schema Markup and Structured Data'] },
+];
+const serviceSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Northstar Intelligence services',
+  itemListElement: serviceDetails.map((s, i) => ({
+    '@type': 'ListItem', position: i + 1,
+    item: { '@type': 'Service', name: s.title, description: s.lede, provider: { '@type': 'ProfessionalService', name: 'Northstar Intelligence' } },
+  })),
+};
 ---
-<Base title="Services" description="AI cost reduction, latency optimization, quality and accuracy, evaluation, workflow automation, and AI strategy.">
-  <section class="page-hero container">
-    <span class="eyebrow">Services</span>
-    <h1>Every lever that makes AI cheaper, faster, and better.</h1>
-    <p class="lead">Engage us for one area or the full stack. Every engagement starts with a baseline measurement so you can see exactly what changed.</p>
-  </section>
-  <section class="container list">
-    {services.map((s, i) => (
-      <article id={s.slug} class="card row">
-        <div>
-          <div class="icon">{s.icon}</div>
-          <h2>{s.title}</h2>
-          <p class="muted">{s.summary}</p>
+<Base title="Services" description="AI Search Audits, website content optimization, technical SEO, schema markup, business authority, competitor analysis, implementation coordination, and ongoing visibility reviews." schema={[serviceSchema]}>
+  <PageHero
+    eyebrow="Services"
+    title="Practical work that makes your business easier to understand."
+    lead="Each service addresses a specific part of how your business is found, read, and represented across AI-assisted and traditional search. Engage us for one area or the full picture."
+    seed={14}
+  />
+
+  <!-- How it fits together -->
+  <section class="section on-white" aria-labelledby="fit-title">
+    <div class="container fit">
+      <div>
+        <span class="eyebrow" data-reveal>How it fits together</span>
+        <h2 id="fit-title" data-reveal>Four layers, guided by one audit.</h2>
+        <p class="lead" data-reveal>Search visibility rests on layers that build on each other. An AI Search Audit shows where each layer stands today, so effort goes where it will matter most.</p>
+        <p class="muted" data-reveal>You don’t need every service. Most businesses start with an audit, then focus on two or three areas that are most relevant to them.</p>
+      </div>
+      <div class="stack" data-reveal role="img" aria-label="Diagram: an AI Search Audit informs four layers of work. From the base up: Foundation (technical SEO, structured data), Substance (content, business authority), Context (competitor analysis), and Continuity (implementation, ongoing reviews).">
+        <div class="audit-bar"><Icon name="audit" size={18} /> <span>AI Search Audit</span><span class="mono">informs every layer</span></div>
+        <div class="layers">
+          {layers.map((l, i) => (
+            <div class="layer" style={`--w:${70 + i * 10}%; --i:${i}`}>
+              <div class="layer-head"><span class="mono">{String(4 - i).padStart(2, '0')}</span><strong>{l.name}</strong><span class="note">{l.note}</span></div>
+              <div class="layer-items">{l.items.map((it) => <span>{it}</span>)}</div>
+            </div>
+          ))}
         </div>
-        <ul class="check">{s.points.map((p) => <li>{p}</li>)}</ul>
-      </article>
-    ))}
+      </div>
+    </div>
   </section>
-  <CTA />
+
+  <!-- Service detail -->
+  <section class="section on-cloud details" aria-label="Service details">
+    <div class="container cols">
+      <nav class="toc" aria-label="Services on this page">
+        <span class="mono toc-label">On this page</span>
+        <ol>
+          {serviceDetails.map((s, i) => <li><a href={`#${s.id}`} data-toc={s.id}><span class="mono">0{i + 1}</span>{s.title}</a></li>)}
+        </ol>
+      </nav>
+
+      <div class="list">
+        {serviceDetails.map((s, i) => (
+          <article id={s.id} class="svc" aria-labelledby={`${s.id}-t`}>
+            <header data-reveal>
+              <span class="ic"><Icon name={s.icon} size={28} /></span>
+              <div>
+                <span class="mono n">Service 0{i + 1}</span>
+                <h2 id={`${s.id}-t`}>{s.title}</h2>
+                <p class="lede">{s.lede}</p>
+              </div>
+            </header>
+            <div class="trio" data-reveal>
+              <section>
+                <h3>What it involves</h3>
+                <ul class="dash">{s.involves.map((x) => <li>{x}</li>)}</ul>
+              </section>
+              <section>
+                <h3>Why it matters</h3>
+                <p>{s.matters}</p>
+              </section>
+              <section class="receive">
+                <h3>What you receive</h3>
+                <ul class="ticks">{s.receive.map((x) => <li><Icon name="check" size={16} />{x}</li>)}</ul>
+              </section>
+            </div>
+          </article>
+        ))}
+        <p class="disclaimer">Search and AI platforms decide independently how to rank, summarize, and cite information. Our services improve the quality, accuracy, and structure of your business information; they do not guarantee specific rankings, placements, or mentions.</p>
+      </div>
+    </div>
+  </section>
+
+  <AuditCTA title="Not sure where to start?" text="A complimentary initial AI Search Audit is the simplest first step. We’ll identify potential opportunities and suggest where to focus." />
 </Base>
+
+<script>
+  // Highlight the current service in the table of contents.
+  const links = new Map<string, HTMLElement>();
+  document.querySelectorAll<HTMLElement>('[data-toc]').forEach((a) => links.set(a.dataset.toc!, a));
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting) {
+        links.forEach((a) => a.removeAttribute('aria-current'));
+        links.get(e.target.id)?.setAttribute('aria-current', 'true');
+      }
+    }
+  }, { rootMargin: '-35% 0px -60% 0px' });
+  document.querySelectorAll('.svc').forEach((s) => io.observe(s));
+</script>
+
 <style>
-  .list { display: grid; gap: 1.25rem; }
-  .row { display: grid; grid-template-columns: 1fr 1.2fr; gap: 2rem; scroll-margin-top: 90px; }
-  .row h2 { font-size: 1.5rem; }
-  .row .check { margin-top: 0; }
-  @media (max-width: 800px) { .row { grid-template-columns: 1fr; gap: .5rem; } }
+  .fit { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: center; }
+  .stack { display: grid; gap: 1rem; }
+  .audit-bar { display: flex; align-items: center; gap: .6rem; padding: .85rem 1.1rem; background: var(--navy); color: var(--cloud); font: 600 .95rem var(--font-head); }
+  .audit-bar :global(.icon) { color: var(--ice); }
+  .audit-bar .mono { margin-left: auto; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ice); font-weight: 500; }
+  .layers { display: grid; gap: .5rem; justify-items: center; }
+  .layer { width: var(--w); border: 1px solid var(--line-light-strong); background: var(--cloud); padding: .9rem 1.1rem; transition: border-color .3s, transform .3s var(--ease); }
+  .layer:hover { border-color: var(--navy); }
+  .layer:last-child { background: var(--deep); border-color: var(--deep); }
+  .layer:last-child, .layer:last-child .layer-head strong { color: var(--cloud); }
+  .layer:last-child .layer-items span { border-color: var(--line-dark-strong); color: var(--silver); }
+  .layer:last-child .note, .layer:last-child .mono { color: var(--silver); }
+  .layer-head { display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; margin-bottom: .55rem; }
+  .layer-head .mono { font-size: .72rem; color: var(--slate-text); }
+  .layer-head strong { font-family: var(--font-head); color: var(--navy); }
+  .note { font-size: .82rem; color: var(--slate-text); }
+  .layer-items { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .layer-items span { font-size: .8rem; padding: .25rem .6rem; border: 1px solid var(--line-light-strong); color: var(--deep); }
+  @media (max-width: 960px) { .fit { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .layer { width: 100%; } .audit-bar .mono { display: none; } }
+
+  .cols { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+  .toc { position: sticky; top: calc(var(--header-h) + 2rem); }
+  .toc-label { display: block; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--slate-text); margin-bottom: 1rem; }
+  .toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line-light); }
+  .toc a { display: flex; gap: .75rem; padding: .55rem 0 .55rem 1rem; margin-left: -1px; border-left: 2px solid transparent; text-decoration: none; color: var(--slate-text); font-size: .9rem; line-height: 1.35; transition: color .2s, border-color .2s; }
+  .toc a .mono { font-size: .72rem; padding-top: .15rem; }
+  .toc a:hover { color: var(--navy); }
+  .toc a[aria-current] { color: var(--navy); border-left-color: var(--navy); font-weight: 600; }
+  .svc { padding-block: 3rem; border-top: 1px solid var(--line-light); scroll-margin-top: calc(var(--header-h) + 1rem); }
+  .svc:first-child { padding-top: 0; border-top: 0; }
+  .svc header { display: grid; grid-template-columns: 64px 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+  .ic { width: 64px; height: 64px; display: grid; place-items: center; background: var(--navy); color: var(--ice); }
+  .n { font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--slate-text); }
+  .svc h2 { font-size: clamp(1.6rem, 2.6vw, 2.1rem); margin: .35rem 0 .4rem; }
+  .lede { font-size: 1.1rem; color: var(--slate-text); margin: 0; }
+  .trio { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 0; background: var(--white); border: 1px solid var(--line-light); }
+  .trio section { padding: 1.6rem; }
+  .trio section + section { border-left: 1px solid var(--line-light); }
+  .trio h3 { font: 500 .74rem/1 var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--slate-text); margin-bottom: 1rem; }
+  .trio p, .trio li { font-size: .94rem; line-height: 1.6; }
+  .dash, .ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+  .dash li { padding-left: 1.1rem; position: relative; }
+  .dash li::before { content: ''; position: absolute; left: 0; top: .78em; width: 8px; height: 1px; background: var(--navy); }
+  .ticks li { display: grid; grid-template-columns: 16px 1fr; gap: .6rem; align-items: start; }
+  .ticks :global(.icon) { margin-top: .25rem; color: var(--navy); }
+  .receive { background: var(--cloud); }
+  .disclaimer { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line-light); font-size: .85rem; color: var(--slate-text); }
+  @media (max-width: 1100px) { .trio { grid-template-columns: 1fr 1fr; } .receive { grid-column: 1 / -1; border-left: 0 !important; border-top: 1px solid var(--line-light); } }
+  @media (max-width: 960px) { .cols { grid-template-columns: 1fr; } .toc { display: none; } }
+  @media (max-width: 640px) {
+    .trio { grid-template-columns: 1fr; }
+    .trio section + section { border-left: 0; border-top: 1px solid var(--line-light); }
+    .svc header { grid-template-columns: 1fr; gap: 1rem; }
+  }
 </style>

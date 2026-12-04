@@ -1,45 +1,403 @@
 ---
 import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Starfield from '../components/Starfield.astro';
+import StarMark from '../components/StarMark.astro';
 import { site } from '../site.config';
-const action = site.formspreeId ? `https://formspree.io/f/${site.formspreeId}` : `mailto:${site.email}`;
+import { formIndustries } from '../data/industries';
+
+const { email, phone, responseTime } = site.contact;
+const includes = [
+  'A review of your homepage and key service pages',
+  'A check of basic technical health and structured data',
+  'How your business information appears across a few key sources',
+  'How your business is described in a sample of AI-assisted and traditional searches',
+];
 ---
-<Base title="Contact" description="Book a free AI cost and performance audit call.">
-  <section class="page-hero container wrap">
-    <div>
-      <span class="eyebrow">Contact</span>
-      <h1>Book a free audit call.</h1>
-      <p class="lead">Tell us a little about your AI setup. We'll reply within one business day.</p>
-      <ul class="check">
-        <li>30 minutes, no slides</li>
-        <li>We'll point out at least three things to look at</li>
-        <li>Happy to sign your NDA first</li>
-      </ul>
-      <p class="muted">Or email <a href={`mailto:${site.email}`}>{site.email}</a></p>
-      {site.bookingUrl && <a class="btn btn-ghost" href={site.bookingUrl} target="_blank" rel="noopener">Pick a time on the calendar →</a>}
+<Base title="Request a Free AI Search Audit" description="Request a complimentary initial AI Search Audit from Northstar Intelligence. Share your website and we’ll identify potential opportunities to strengthen your visibility across AI-powered and traditional search.">
+  <section class="intro on-dark">
+    <Starfield count={90} seed={61} />
+    <div class="container intro-inner">
+      <span class="eyebrow">Free AI Search Audit</span>
+      <h1>Request your complimentary initial assessment.</h1>
+      <p class="lead">Tell us about your business and share your website. We’ll review it manually and identify potential opportunities to strengthen your visibility across AI-powered and traditional search.</p>
     </div>
-    <form class="card form" method="POST" action={action} enctype={site.formspreeId ? undefined : 'text/plain'}>
-      <label>Name<input name="name" required autocomplete="name" /></label>
-      <label>Work email<input name="email" type="email" required autocomplete="email" /></label>
-      <label>Company<input name="company" autocomplete="organization" /></label>
-      <label>Monthly AI spend (approx.)
-        <select name="spend">
-          <option>Not sure</option><option>Under $1k</option><option>$1k–$10k</option><option>$10k–$50k</option><option>$50k+</option>
-        </select>
-      </label>
-      <label>What would you like to improve?<textarea name="message" rows="5" required></textarea></label>
-      <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
-      <button class="btn btn-primary" type="submit">Send →</button>
-      {!site.formspreeId && <p class="placeholder" style="margin:0">Form not connected yet: it opens the visitor's email app. Add a Formspree ID in <code>src/site.config.ts</code> to receive submissions directly.</p>}
-    </form>
+  </section>
+
+  <section class="section on-cloud body">
+    <div class="container grid">
+      <!-- Form -->
+      <div class="form-col">
+        <div class="form-card" id="audit-form-card">
+          <form id="audit-form" class="audit-form" novalidate data-endpoint={site.form.endpoint} data-fallback-email={email} aria-describedby="form-intro">
+            <div class="form-head">
+              <h2>Your business</h2>
+              <p id="form-intro" class="muted">Fields marked <span aria-hidden="true">*</span><span class="sr-only">with an asterisk</span> are required.</p>
+            </div>
+
+            <div class="err-summary" role="alert" tabindex="-1" hidden data-summary></div>
+
+            <div class="fields">
+              <div class="field">
+                <label for="business_name">Business name <span class="req" aria-hidden="true">*</span></label>
+                <input id="business_name" name="business_name" type="text" autocomplete="organization" required maxlength="160" aria-describedby="business_name-err" />
+                <p class="err" id="business_name-err" hidden></p>
+              </div>
+              <div class="field">
+                <label for="website">Website URL <span class="req" aria-hidden="true">*</span></label>
+                <input id="website" name="website" type="url" inputmode="url" autocomplete="url" placeholder="yourbusiness.com" required maxlength="300" aria-describedby="website-hint website-err" />
+                <p class="hint" id="website-hint">You can leave off “https://”.</p>
+                <p class="err" id="website-err" hidden></p>
+              </div>
+              <div class="field">
+                <label for="contact_name">Your name <span class="req" aria-hidden="true">*</span></label>
+                <input id="contact_name" name="contact_name" type="text" autocomplete="name" required maxlength="120" aria-describedby="contact_name-err" />
+                <p class="err" id="contact_name-err" hidden></p>
+              </div>
+              <div class="field">
+                <label for="email">Business email <span class="req" aria-hidden="true">*</span></label>
+                <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" aria-describedby="email-err" />
+                <p class="err" id="email-err" hidden></p>
+              </div>
+              <div class="field">
+                <label for="phone">Phone number <span class="opt">(optional)</span></label>
+                <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40" aria-describedby="phone-err" />
+                <p class="err" id="phone-err" hidden></p>
+              </div>
+              <div class="field">
+                <label for="industry">Industry <span class="req" aria-hidden="true">*</span></label>
+                <div class="select">
+                  <select id="industry" name="industry" required aria-describedby="industry-err">
+                    <option value="">Select your industry</option>
+                    {formIndustries.map((i) => <option value={i}>{i}</option>)}
+                  </select>
+                </div>
+                <p class="err" id="industry-err" hidden></p>
+              </div>
+              <div class="field full" data-other hidden>
+                <label for="industry_other">Please describe your industry <span class="req" aria-hidden="true">*</span></label>
+                <input id="industry_other" name="industry_other" type="text" maxlength="120" aria-describedby="industry_other-err" />
+                <p class="err" id="industry_other-err" hidden></p>
+              </div>
+              <div class="field full">
+                <label for="message">Additional information <span class="opt">(optional)</span></label>
+                <textarea id="message" name="message" rows="5" maxlength="3000" placeholder="Services you want to be known for, locations you serve, competitors you watch, or anything else that would help."></textarea>
+              </div>
+              <div class="hp" aria-hidden="true">
+                <label for="company_website">Leave this field empty</label>
+                <input id="company_website" name="_gotcha" type="text" tabindex="-1" autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="submit-row">
+              <button class="btn btn-navy submit" type="submit" data-submit>
+                <span data-label>Request My Free AI Search Audit</span>
+                <span class="spinner" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div class="form-error" role="alert" hidden data-error></div>
+
+            <p class="privacy" id="privacy">
+              <Icon name="lock" size={16} />
+              <span><strong>Your privacy.</strong> We use the information you submit only to prepare your initial assessment and to contact you about it. We do not sell your information or share it with third parties for marketing. Submissions are delivered to us through a secure form-processing service. To have your information deleted, contact us at any time.</span>
+            </p>
+          </form>
+
+          <div class="success" tabindex="-1" hidden data-success role="status">
+            <StarMark size={48} tone="dark" />
+            <h2>Thank you. Your request has been received.</h2>
+            <p data-success-text>We’ll review your website and follow up by email.</p>
+            <p class="muted small">Your initial assessment is reviewed by a person, not generated automatically. If you need to add anything, reply to our follow-up email.</p>
+            <button type="button" class="btn btn-ghost-light" data-reset>Submit another business</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- What to expect -->
+      <aside class="info" aria-label="About the free audit">
+        <div class="block">
+          <h2>What the initial assessment covers</h2>
+          <ul class="ticks">{includes.map((i) => <li><Icon name="check" size={16} />{i}</li>)}</ul>
+        </div>
+        <div class="block scope">
+          <h2>What it is, and isn’t</h2>
+          <p>The free audit is an <strong>initial assessment</strong> that identifies potential opportunities and areas for improvement. It is not a complete technical crawl or an exhaustive professional report. If you’d like a more comprehensive audit or ongoing optimization, we can discuss that separately, with no obligation.</p>
+        </div>
+        <div class="block">
+          <h2>What happens next</h2>
+          <ol class="next">
+            <li><span class="mono">01</span><div><strong>We review your request</strong><p>We confirm the details and the website you’ve shared.</p></div></li>
+            <li><span class="mono">02</span><div><strong>We conduct the assessment</strong><p>A manual review of your site and how your business is represented.</p></div></li>
+            <li><span class="mono">03</span><div><strong>We share what we found</strong><p>A summary of opportunities{responseTime ? `, typically ${responseTime}` : ''}, and a chance to discuss next steps if you’d like.</p></div></li>
+          </ol>
+        </div>
+        <div class="block direct">
+          <h2>Prefer to reach us directly?</h2>
+          <ul>
+            <li><Icon name="mail" size={18} />{email ? <a href={`mailto:${email}`}>{email}</a> : <span class="ph">Email address placeholder</span>}</li>
+            <li><Icon name="phone" size={18} />{phone ? <a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a> : <span class="ph">Phone number placeholder</span>}</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
   </section>
 </Base>
+
+<script>
+  import { normalizeWebsite, isValidEmail, isValidPhone } from '../lib/validation';
+  import { submitAuditRequest } from '../lib/audit-request';
+
+  const form = document.getElementById('audit-form') as HTMLFormElement;
+  const fallbackEmail = form.dataset.fallbackEmail ?? '';
+  const summary = form.querySelector<HTMLElement>('[data-summary]')!;
+  const errorBox = form.querySelector<HTMLElement>('[data-error]')!;
+  const submitBtn = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+  const submitLabel = submitBtn.querySelector<HTMLElement>('[data-label]')!;
+  const success = document.querySelector<HTMLElement>('[data-success]')!;
+  const successText = success.querySelector<HTMLElement>('[data-success-text]')!;
+  const industry = form.elements.namedItem('industry') as HTMLSelectElement;
+  const otherWrap = form.querySelector<HTMLElement>('[data-other]')!;
+  const otherInput = form.elements.namedItem('industry_other') as HTMLInputElement;
+  const STORAGE_KEY = 'ns-audit-submitted';
+  let submitting = false;
+  let attempted = false;
+
+  const val = (name: string) => ((form.elements.namedItem(name) as HTMLInputElement | null)?.value ?? '').trim();
+
+  type Rule = { name: string; check: () => string | null };
+  const rules: Rule[] = [
+    { name: 'business_name', check: () => (val('business_name') ? null : 'Enter your business name.') },
+    { name: 'website', check: () => {
+      if (!val('website')) return 'Enter your website address.';
+      return normalizeWebsite(val('website')) ? null : 'Enter a valid website address, such as yourbusiness.com.';
+    } },
+    { name: 'contact_name', check: () => (val('contact_name') ? null : 'Enter your name.') },
+    { name: 'email', check: () => {
+      if (!val('email')) return 'Enter your business email address.';
+      return isValidEmail(val('email')) ? null : 'Enter a valid email address, such as name@yourbusiness.com.';
+    } },
+    { name: 'phone', check: () => (isValidPhone(val('phone')) ? null : 'Enter a valid phone number, or leave this field blank.') },
+    { name: 'industry', check: () => (val('industry') ? null : 'Select your industry.') },
+    { name: 'industry_other', check: () => (industry.value !== 'Other' || val('industry_other') ? null : 'Describe your industry.') },
+  ];
+
+  function setFieldError(name: string, msg: string | null) {
+    const input = form.elements.namedItem(name) as HTMLElement;
+    const err = document.getElementById(`${name}-err`)!;
+    if (msg) { input.setAttribute('aria-invalid', 'true'); err.textContent = msg; err.hidden = false; }
+    else { input.removeAttribute('aria-invalid'); err.textContent = ''; err.hidden = true; }
+  }
+
+  function validate(): { name: string; msg: string }[] {
+    const errors: { name: string; msg: string }[] = [];
+    for (const r of rules) {
+      const msg = r.check();
+      setFieldError(r.name, msg);
+      if (msg) errors.push({ name: r.name, msg });
+    }
+    return errors;
+  }
+
+  function showSummary(errors: { name: string; msg: string }[]) {
+    if (!errors.length) { summary.hidden = true; summary.innerHTML = ''; return; }
+    summary.innerHTML = '';
+    const h = document.createElement('p');
+    h.textContent = errors.length === 1 ? 'Please correct 1 field:' : `Please correct ${errors.length} fields:`;
+    const ul = document.createElement('ul');
+    for (const e of errors) {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = `#${e.name}`;
+      a.textContent = e.msg;
+      a.addEventListener('click', (ev) => { ev.preventDefault(); (form.elements.namedItem(e.name) as HTMLElement).focus(); });
+      li.append(a); ul.append(li);
+    }
+    summary.append(h, ul);
+    summary.hidden = false;
+    summary.focus();
+  }
+
+  function showError(html: string) { errorBox.innerHTML = html; errorBox.hidden = false; }
+  function clearError() { errorBox.hidden = true; errorBox.innerHTML = ''; }
+
+  function setSubmitting(on: boolean) {
+    submitting = on;
+    submitBtn.disabled = on;
+    submitBtn.classList.toggle('loading', on);
+    submitLabel.textContent = on ? 'Sending your request…' : 'Request My Free AI Search Audit';
+    form.setAttribute('aria-busy', String(on));
+  }
+
+  // Live re-validation after the first submit attempt, and on blur for touched fields.
+  form.addEventListener('input', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (attempted || t.getAttribute('aria-invalid')) {
+      const r = rules.find((x) => x.name === t.name);
+      if (r) setFieldError(r.name, r.check());
+    }
+  });
+  form.addEventListener('focusout', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (!t.value?.trim()) return; // don't nag on empty fields before submit
+    const r = rules.find((x) => x.name === t.name);
+    if (r) setFieldError(r.name, r.check());
+  });
+  industry.addEventListener('change', () => {
+    const other = industry.value === 'Other';
+    otherWrap.hidden = !other;
+    otherInput.required = other;
+    if (!other) { otherInput.value = ''; setFieldError('industry_other', null); }
+  });
+
+  const fallback = () => fallbackEmail
+    ? ` You can also email us directly at <a href="mailto:${fallbackEmail}">${fallbackEmail}</a>.`
+    : '';
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (submitting) return; // prevent double submission
+    attempted = true;
+    clearError();
+    const errors = validate();
+    showSummary(errors);
+    if (errors.length) return;
+
+    // Honeypot: real visitors never see or fill this field.
+    if (val('_gotcha')) { form.hidden = true; success.hidden = false; return; }
+
+    const website = normalizeWebsite(val('website'))!;
+    const email = val('email');
+    const fingerprint = `${website}|${email}`.toLowerCase();
+    if (sessionStorage.getItem(STORAGE_KEY) === fingerprint) {
+      showError('<strong>Already received.</strong> You’ve already submitted a request for this website from this browser. There’s no need to send it again.' + fallback());
+      return;
+    }
+
+    const industryValue = industry.value === 'Other' ? `Other: ${val('industry_other')}` : industry.value;
+    setSubmitting(true);
+    const result = await submitAuditRequest(form.dataset.endpoint ?? '', {
+      business_name: val('business_name'),
+      website,
+      contact_name: val('contact_name'),
+      email,
+      phone: val('phone'),
+      industry: industryValue,
+      additional_information: val('message'),
+      _subject: `Free AI Search Audit request: ${val('business_name')}`,
+      source: 'northstar-website/free-audit',
+      submitted_at: new Date().toISOString(),
+    });
+    setSubmitting(false);
+
+    if (result.ok) {
+      try { sessionStorage.setItem(STORAGE_KEY, fingerprint); } catch { /* storage unavailable */ }
+      const first = val('contact_name').split(/\s+/)[0];
+      successText.textContent = `Thank you, ${first}. We’ve received your request for ${website.replace(/^https?:\/\//, '')} and will follow up at ${email}.`;
+      form.hidden = true;
+      success.hidden = false;
+      success.focus();
+      success.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      return;
+    }
+
+    const messages: Record<string, string> = {
+      'not-configured': '<strong>Online requests aren’t connected yet.</strong> Your information has not been sent.',
+      network: '<strong>We couldn’t reach our server.</strong> Please check your connection and try again. Your information has not been sent.',
+      timeout: '<strong>The request took too long.</strong> Please try again in a moment. Your information may not have been sent.',
+      rejected: '<strong>Your request couldn’t be submitted.</strong> Please try again.',
+    };
+    showError((messages[result.reason] ?? messages.rejected) + fallback());
+    errorBox.focus?.();
+  });
+
+  success.querySelector('[data-reset]')!.addEventListener('click', () => {
+    form.reset();
+    otherWrap.hidden = true;
+    attempted = false;
+    rules.forEach((r) => setFieldError(r.name, null));
+    showSummary([]);
+    clearError();
+    success.hidden = true;
+    form.hidden = false;
+    (form.elements.namedItem('business_name') as HTMLInputElement).focus();
+  });
+</script>
+
 <style>
-  .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
-  @media (max-width: 850px) { .wrap { grid-template-columns: 1fr; } }
-  .form { display: grid; gap: 1rem; }
-  label { display: grid; gap: .4rem; font-size: .92rem; font-weight: 600; }
-  input, select, textarea { font: inherit; font-weight: 400; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: .75rem .9rem; }
-  input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; }
-  .hp { position: absolute; left: -9999px; }
-  .form .btn { justify-content: center; }
+  .intro { position: relative; overflow: hidden; padding-block: clamp(4rem, 9vw, 6.5rem) clamp(7rem, 12vw, 9rem); }
+  .intro-inner { position: relative; }
+  .intro h1 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); max-width: 18ch; }
+  .body { padding-top: 0; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; margin-top: clamp(-6rem, -9vw, -4.5rem); position: relative; }
+  .form-card { background: var(--white); border: 1px solid var(--line-light); box-shadow: 0 40px 80px -50px rgba(7, 20, 38, .45); border-top: 3px solid var(--ice); }
+  .audit-form, .success { padding: clamp(1.5rem, 4vw, 2.75rem); }
+  .form-head h2 { font-size: 1.5rem; margin-bottom: .3rem; }
+  .form-head p { font-size: .88rem; margin-bottom: 1.8rem; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3rem 1.4rem; }
+  .field { display: grid; gap: .45rem; align-content: start; }
+  .field.full { grid-column: 1 / -1; }
+  .field[hidden] { display: none; }
+  label { font-size: .9rem; font-weight: 600; color: var(--navy); }
+  .req { color: var(--deep); }
+  .opt { font-weight: 400; color: var(--slate-text); }
+  input, select, textarea {
+    width: 100%; min-height: 50px; padding: .75rem .9rem; color: var(--navy); background: var(--cloud);
+    border: 1px solid rgba(16, 36, 61, .28); border-radius: var(--radius); font-size: 1rem;
+    transition: border-color .2s, background .2s, box-shadow .2s;
+  }
+  textarea { resize: vertical; min-height: 130px; line-height: 1.55; }
+  input::placeholder, textarea::placeholder { color: var(--slate-text); }
+  input:hover, select:hover, textarea:hover { border-color: rgba(16, 36, 61, .5); }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--navy); background: var(--white); box-shadow: 0 0 0 3px rgba(140, 203, 255, .55); }
+  [aria-invalid='true'] { border-color: #B3261E; background: #FFF8F7; }
+  .select { position: relative; }
+  .select::after { content: ''; position: absolute; right: 1rem; top: 50%; width: 8px; height: 8px; border-right: 1.5px solid var(--navy); border-bottom: 1.5px solid var(--navy); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+  select { appearance: none; padding-right: 2.5rem; cursor: pointer; }
+  .hint { font-size: .8rem; color: var(--slate-text); margin: 0; }
+  .err { font-size: .84rem; color: #B3261E; margin: 0; font-weight: 500; }
+  .err::before { content: '! '; font-weight: 700; }
+  .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .err-summary { border: 1px solid #B3261E; border-left-width: 3px; background: #FFF8F7; padding: 1rem 1.2rem; margin-bottom: 1.6rem; color: #7A1A14; font-size: .92rem; }
+  .err-summary p { font-weight: 600; margin-bottom: .4rem; }
+  .err-summary ul { margin: 0; padding-left: 1.1rem; }
+  .err-summary a { color: #7A1A14; }
+  .submit-row { margin-top: 1.9rem; }
+  .submit { width: 100%; min-height: 56px; font-size: 1rem; }
+  .spinner { display: none; width: 16px; height: 16px; border: 2px solid rgba(247, 249, 252, .35); border-top-color: var(--cloud); border-radius: 50%; animation: spin .8s linear infinite; }
+  .submit.loading .spinner { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .form-error { margin-top: 1rem; padding: 1rem 1.2rem; border: 1px solid #B3261E; border-left-width: 3px; background: #FFF8F7; color: #7A1A14; font-size: .92rem; }
+  .form-error a { color: #7A1A14; font-weight: 600; }
+  .privacy { display: grid; grid-template-columns: 16px 1fr; gap: .7rem; margin-top: 1.6rem; padding-top: 1.3rem; border-top: 1px solid var(--line-light); font-size: .82rem; line-height: 1.6; color: var(--slate-text); }
+  .privacy :global(.icon) { margin-top: .2rem; color: var(--navy); }
+  .privacy strong { color: var(--navy); }
+  .success { text-align: left; display: grid; gap: .3rem; justify-items: start; }
+  .success:focus { outline: none; }
+  .success :global(.star-mark) { margin-bottom: 1rem; }
+  .success h2 { font-size: 1.7rem; }
+  .small { font-size: .88rem; margin: .4rem 0 1.4rem; }
+  @media (max-width: 640px) { .fields { grid-template-columns: 1fr; } }
+
+  .info { display: grid; gap: 0; padding-top: clamp(4.5rem, 9vw, 6rem); }
+  .block { padding: 1.8rem 0; border-top: 1px solid var(--line-light); }
+  .block:first-child { border-top: 0; padding-top: 0; }
+  .block h2 { font: 500 .76rem/1.3 var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--slate-text); margin-bottom: 1.1rem; }
+  .ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+  .ticks li { display: grid; grid-template-columns: 16px 1fr; gap: .7rem; font-size: .95rem; line-height: 1.5; }
+  .ticks :global(.icon) { margin-top: .2rem; color: var(--navy); }
+  .scope p { font-size: .95rem; margin: 0; padding: 1.1rem 1.2rem; background: var(--white); border-left: 2px solid var(--navy); }
+  .next { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.1rem; }
+  .next li { display: grid; grid-template-columns: 2.2rem 1fr; }
+  .next .mono { font-size: .78rem; color: var(--slate-text); padding-top: .15rem; }
+  .next strong { font-family: var(--font-head); color: var(--navy); }
+  .next p { font-size: .9rem; color: var(--slate-text); margin: .15rem 0 0; }
+  .direct ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+  .direct li { display: flex; gap: .65rem; align-items: center; font-size: .95rem; }
+  .direct :global(.icon) { color: var(--navy); flex: none; }
+  .direct a { color: var(--navy); font-weight: 600; }
+  .ph { color: #7A5A22; border-bottom: 1px dashed #B5873A; }
+  @media (max-width: 960px) {
+    .grid { grid-template-columns: 1fr; }
+    .info { padding-top: 1rem; }
+  }
 </style>

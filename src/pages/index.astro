@@ -1,99 +1,331 @@
 ---
 import Base from '../layouts/Base.astro';
-import CTA from '../components/CTA.astro';
-import { site } from '../site.config';
-import { services, process } from '../data/services';
+import Icon from '../components/Icon.astro';
+import StarMark from '../components/StarMark.astro';
+import Starfield from '../components/Starfield.astro';
+import AuditCTA from '../components/AuditCTA.astro';
+import { serviceSummaries } from '../data/services';
+import { industryCategories } from '../data/industries';
+import { processSummary } from '../data/process';
 import { url } from '../lib/url';
+
+const surfaces = ['ChatGPT', 'Google AI Overviews', 'Perplexity', 'Google Search'];
+const sources = ['Your website', 'Structured data', 'Business listings', 'Reviews & mentions'];
+const insights = [
+  { t: 'Answers, not only links', d: 'AI-assisted tools often respond with a written summary that may name specific businesses, alongside or instead of a list of links.' },
+  { t: 'Information from many places', d: 'Those summaries can draw on your website, business listings, structured data, reviews, and other mentions across the web.' },
+  { t: 'Clarity and consistency count', d: 'When information is clear, specific, and consistent, it is easier for both people and machines to represent your business accurately.' },
+];
+const reasons = [
+  { t: 'Research-driven recommendations', d: 'Every recommendation is grounded in what we observe about your website, your market, and how search platforms currently behave.' },
+  { t: 'Industry-aware analysis', d: 'A dental practice, a law firm, and a roofing company are researched differently by customers. Our analysis reflects that.' },
+  { t: 'Practical implementation plans', d: 'Prioritized, specific actions your team or website provider can carry out, without unnecessary rebuilds.' },
+  { t: 'Clear reporting', d: 'Plain-language findings that separate what we observed from what we recommend, and explain why.' },
+  { t: 'Long-term digital visibility', d: 'We focus on durable fundamentals rather than short-term tricks, so your information stays accurate as platforms evolve.' },
+];
 ---
-<Base>
-  <section class="hero">
-    <div class="container">
-      <span class="eyebrow">AI optimization consulting</span>
-      <h1>{site.tagline}</h1>
-      <p class="lead">{site.description}</p>
-      <div class="btn-row">
-        <a class="btn btn-primary" href={url('contact')}>Book a free audit →</a>
-        <a class="btn btn-ghost" href={url('services')}>What we do</a>
+<Base description="Northstar Intelligence helps businesses strengthen their visibility and credibility across AI-powered and traditional search, including ChatGPT, Google AI Overviews, Perplexity, and Google Search.">
+  <!-- ───────────── HERO ───────────── -->
+  <section class="hero on-dark" aria-labelledby="hero-title">
+    <Starfield count={170} seed={3} constellation />
+    <div class="hero-art" aria-hidden="true" data-parallax>
+      <svg class="orbits" viewBox="0 0 600 600" focusable="false">
+        <g class="orbit-spin">
+          <ellipse cx="300" cy="300" rx="280" ry="110" transform="rotate(-18 300 300)" />
+          <circle cx="47" cy="372" r="3" class="sat" />
+        </g>
+        <ellipse cx="300" cy="300" rx="200" ry="200" class="faint" />
+        <ellipse cx="300" cy="300" rx="130" ry="52" transform="rotate(24 300 300)" />
+        <line x1="300" y1="20" x2="300" y2="580" class="axis" />
+      </svg>
+      <div class="star-glow"></div>
+      <StarMark size={240} class="hero-star" />
+    </div>
+    <div class="container hero-inner">
+      <span class="eyebrow" data-reveal>AI Search Optimization</span>
+      <h1 id="hero-title" data-reveal style="--d:.08s">A Clearer Path Through the Digital Universe.</h1>
+      <p class="lead" data-reveal style="--d:.16s">Northstar Intelligence helps businesses strengthen their visibility and credibility across AI-powered and traditional search.</p>
+      <div class="btn-row" data-reveal style="--d:.24s">
+        <a class="btn btn-primary" href={url('contact')}>Request a Free AI Search Audit <Icon name="arrow" /></a>
+        <a class="btn btn-outline" href={url('services')}>Explore Our Services</a>
       </div>
-      <div class="metrics">
-        <div><strong>Cost</strong><span>Spend per request, per feature, per customer</span></div>
-        <div><strong>Speed</strong><span>Time-to-first-token and end-to-end latency</span></div>
-        <div><strong>Quality</strong><span>Accuracy measured on your real data</span></div>
-      </div>
+    </div>
+    <div class="container platforms" data-reveal style="--d:.32s">
+      <span class="mono">Helping businesses prepare for</span>
+      <ul>{surfaces.map((s) => <li>{s}</li>)}</ul>
     </div>
   </section>
 
-  <section class="section alt">
-    <div class="container">
-      <span class="eyebrow">The problem</span>
-      <h2>Most AI features ship fast, then quietly get expensive and unreliable.</h2>
-      <div class="grid grid-3" style="margin-top:2rem">
-        <div class="card"><h3>Bills that grow faster than usage</h3><p class="muted">Every request goes to the largest model, prompts carry thousands of unused tokens, and nothing is cached.</p></div>
-        <div class="card"><h3>Slow responses users abandon</h3><p class="muted">Sequential calls, oversized context, and no streaming add seconds nobody notices until churn does.</p></div>
-        <div class="card"><h3>No way to know if it's working</h3><p class="muted">Without evaluations, every prompt tweak or model upgrade is a guess that can break production.</p></div>
+  <!-- ───────────── LANDSCAPE ───────────── -->
+  <section class="section on-cloud landscape" aria-labelledby="landscape-title">
+    <div class="container split">
+      <div class="copy">
+        <span class="eyebrow" data-reveal>The changing search landscape</span>
+        <h2 id="landscape-title" data-reveal>Customers are asking questions, not just typing keywords.</h2>
+        <p class="lead" data-reveal>People increasingly use AI-assisted tools alongside traditional search engines to discover businesses, research services, and compare providers. The way your business information is structured, represented, and discovered now shapes how you are described, sometimes before a customer ever visits your website.</p>
+        <ol class="insights">
+          {insights.map((i, n) => (
+            <li data-reveal style={`--d:${n * 0.08}s`}>
+              <span class="mono idx">0{n + 1}</span>
+              <div><h3>{i.t}</h3><p class="muted">{i.d}</p></div>
+            </li>
+          ))}
+        </ol>
       </div>
+
+      <figure class="flow on-dark" data-reveal aria-labelledby="flow-cap">
+        <div class="q">
+          <span class="mono tag">A customer asks</span>
+          <p>“Who’s a well-reviewed family dentist near me that’s accepting new patients?”</p>
+        </div>
+        <svg class="fan" viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          {[50, 150, 250, 350].map((x) => <path d={`M200 0 C200 30 ${x} 26 ${x} 56`} />)}
+        </svg>
+        <ul class="nodes surfaces">{surfaces.map((s) => <li><span class="dot"></span>{s}</li>)}</ul>
+        <svg class="fan" viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          {[50, 150, 250, 350].map((x) => <path d={`M${x} 0 C${x} 30 200 26 200 56`} />)}
+        </svg>
+        <div class="hub"><StarMark size={22} /> <span>Information about your business</span></div>
+        <svg class="fan" viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          {[50, 150, 250, 350].map((x) => <path d={`M200 0 C200 30 ${x} 26 ${x} 56`} />)}
+        </svg>
+        <ul class="nodes sources">{sources.map((s) => <li>{s}</li>)}</ul>
+        <figcaption id="flow-cap">A simplified view: AI-assisted and traditional search experiences can draw on many sources of information about a business. No one controls how these platforms respond, but you can make sure the information they find is accurate, clear, and consistent.</figcaption>
+      </figure>
     </div>
   </section>
 
-  <section class="section">
+  <!-- ───────────── WHAT WE DO ───────────── -->
+  <section class="section on-white" aria-labelledby="services-title">
     <div class="container">
-      <span class="eyebrow">Services</span>
-      <h2>What we optimize</h2>
-      <div class="grid grid-3" style="margin-top:2rem">
-        {services.map((s) => (
-          <a class="card svc" href={url(`services#${s.slug}`)}>
-            <div class="icon">{s.icon}</div>
-            <h3>{s.title}</h3>
-            <p class="muted">{s.summary}</p>
-          </a>
+      <div class="section-head">
+        <div>
+          <span class="eyebrow" data-reveal>What we do</span>
+          <h2 id="services-title" data-reveal>Six disciplines. One clear picture of your digital presence.</h2>
+        </div>
+        <p class="lead" data-reveal>Our work connects the technical, editorial, and informational sides of search visibility, so improvements in one area support the others.</p>
+      </div>
+      <ul class="matrix">
+        {serviceSummaries.map((s, i) => (
+          <li data-reveal style={`--d:${(i % 3) * 0.07}s`}>
+            <a href={url(`services#${s.anchor}`)}>
+              <div class="cell-top"><span class="ic"><Icon name={s.icon} size={26} /></span><span class="mono num">0{i + 1}</span></div>
+              <h3>{s.title}</h3>
+              <p class="muted">{s.text}</p>
+              <span class="more">Learn more <Icon name="arrow" size={16} /></span>
+            </a>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   </section>
 
-  <section class="section alt">
+  <!-- ───────────── PROCESS ───────────── -->
+  <section class="section on-dark process" aria-labelledby="process-title">
     <div class="container">
-      <span class="eyebrow">How it works</span>
-      <h2>A measured process, not a black box</h2>
-      <ol class="steps">
-        {process.map((p) => (
-          <li class="card">
-            <span class="num">{p.step}</span>
-            <h3>{p.title} <small class="muted">{p.time}</small></h3>
-            <p class="muted">{p.text}</p>
+      <div class="section-head">
+        <div>
+          <span class="eyebrow" data-reveal>Our process</span>
+          <h2 id="process-title" data-reveal>A measured approach, from baseline to review.</h2>
+        </div>
+        <p class="lead" data-reveal>Every engagement begins by understanding where you stand today, so that every change can be evaluated against something real.</p>
+      </div>
+      <ol class="timeline" data-reveal>
+        {processSummary.map((p, i) => (
+          <li style={`--i:${i}`}>
+            <span class="node" aria-hidden="true"><StarMark size={22} /></span>
+            <span class="mono step">Step 0{i + 1}</span>
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
           </li>
         ))}
       </ol>
-      <a class="btn btn-ghost" href={url('process')}>Process in detail →</a>
+      <a class="text-link" href={url('process')}>See the full client process <Icon name="arrow" /></a>
     </div>
   </section>
 
-  <section class="section">
-    <div class="container">
-      <span class="eyebrow">Results</span>
-      <h2>Proof, not promises</h2>
-      <p class="placeholder">Placeholder: add real client results here once you have them (with the client's permission). Don't publish numbers you can't back up.</p>
-      <a class="btn btn-ghost" href={url('case-studies')}>Case studies →</a>
+  <!-- ───────────── INDUSTRIES ───────────── -->
+  <section class="section on-deep industries" aria-labelledby="industries-title">
+    <Starfield count={60} seed={21} constellation />
+    <div class="container rel">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow" data-reveal>Industries we serve</span>
+          <h2 id="industries-title" data-reveal>Built for independent businesses of every kind.</h2>
+        </div>
+        <p class="lead" data-reveal>The fundamentals of being clearly understood apply across sectors. We tailor the analysis to how customers in your industry actually search and decide.</p>
+      </div>
+      <ul class="ind-grid">
+        {industryCategories.map((c, i) => (
+          <li data-reveal style={`--d:${(i % 4) * 0.06}s`} class:list={{ other: i === industryCategories.length - 1 }}>
+            <Icon name={c.icon} size={28} />
+            <h3>{c.name}</h3>
+            <p>{c.examples}</p>
+          </li>
+        ))}
+      </ul>
+      <a class="text-link" href={url('industries')}>Explore industries <Icon name="arrow" /></a>
     </div>
   </section>
 
-  <CTA />
+  <!-- ───────────── WHY ───────────── -->
+  <section class="section on-cloud" aria-labelledby="why-title">
+    <div class="container why">
+      <div class="why-intro">
+        <span class="eyebrow" data-reveal>Why Northstar Intelligence</span>
+        <h2 id="why-title" data-reveal>Confidence that comes from evidence, not promises.</h2>
+        <p class="lead" data-reveal>We approach search visibility the way a strategy consultancy approaches any business problem: observe carefully, prioritize honestly, and explain clearly.</p>
+        <aside class="honest" data-reveal>
+          <h3><Icon name="authority" size={20} /> What we won’t promise</h3>
+          <p>No one can guarantee rankings or placement in AI-generated answers, and we don’t. We focus on what can be improved: the accuracy, clarity, and structure of your business information.</p>
+        </aside>
+      </div>
+      <ol class="reasons">
+        {reasons.map((r, i) => (
+          <li data-reveal style={`--d:${i * 0.06}s`}>
+            <span class="mono idx">0{i + 1}</span>
+            <div><h3>{r.t}</h3><p class="muted">{r.d}</p></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <AuditCTA />
 </Base>
 
+<script>
+  // Limited, tasteful parallax on the hero star (disabled for reduced motion).
+  const art = document.querySelector<HTMLElement>('[data-parallax]');
+  if (art && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let ticking = false;
+    window.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = Math.min(window.scrollY, 900);
+        art.style.transform = `translate3d(0, ${y * 0.18}px, 0)`;
+        ticking = false;
+      });
+    }, { passive: true });
+  }
+</script>
+
 <style>
-  .hero { padding: clamp(5rem, 12vw, 9rem) 0 clamp(4rem, 8vw, 6rem);
-    background: radial-gradient(900px 500px at 85% -10%, rgba(124,242,196,.14), transparent 60%),
-                radial-gradient(700px 400px at -10% 20%, rgba(138,180,255,.10), transparent 60%); }
-  .hero h1 { max-width: 15ch; }
-  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 4rem; max-width: 52rem; }
-  .metrics div { border-left: 2px solid var(--accent); padding-left: 1rem; }
-  .metrics strong { display: block; font-size: 1.1rem; }
-  .metrics span { color: var(--muted); font-size: .92rem; }
-  @media (max-width: 700px) { .metrics { grid-template-columns: 1fr; } }
-  .svc { color: var(--text); transition: border-color .15s, transform .15s; }
-  .svc:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-2px); }
-  .steps { list-style: none; padding: 0; margin: 2rem 0; display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-  .num { font: 700 .85rem var(--mono); color: var(--accent); }
-  .steps h3 { margin-top: .5rem; }
-  .steps small { font-weight: 400; font-size: .85rem; }
+  /* HERO */
+  .hero { position: relative; overflow: hidden; isolation: isolate; min-height: min(92vh, 860px); display: flex; flex-direction: column; justify-content: center; padding-block: clamp(5rem, 12vh, 8rem) 2.5rem; }
+  .hero::after { content: ''; position: absolute; inset: auto 0 0 0; height: 40%; background: linear-gradient(180deg, transparent, rgba(16, 36, 61, .55)); z-index: -1; }
+  .hero-inner { position: relative; z-index: 2; }
+  .hero h1 { max-width: 13ch; margin-bottom: 1.6rem; }
+  .hero .lead { max-width: 34rem; margin-bottom: 2.4rem; }
+  .hero-art { position: absolute; z-index: 0; right: max(-4vw, calc((100vw - var(--max)) / 2 - 140px)); top: 50%; width: min(56vw, 640px); aspect-ratio: 1; margin-top: calc(min(56vw, 640px) / -2); will-change: transform; }
+  .orbits { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--silver); stroke-opacity: .2; stroke-width: 1; overflow: visible; }
+  .orbits .faint { stroke-opacity: .08; stroke-dasharray: 2 6; }
+  .orbits .axis { stroke-opacity: .07; }
+  .orbits .sat { fill: var(--ice); stroke: none; }
+  .orbit-spin { transform-origin: 300px 300px; animation: spin 140s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .star-glow { position: absolute; inset: 30%; border-radius: 50%; background: radial-gradient(closest-side, rgba(140, 203, 255, .22), transparent); }
+  .hero-art :global(.hero-star) { position: absolute; left: 50%; top: 50%; width: 38%; height: 38%; transform: translate(-50%, -50%); filter: drop-shadow(0 0 30px rgba(140, 203, 255, .28)); }
+  .platforms { position: relative; z-index: 2; margin-top: clamp(3.5rem, 9vh, 6rem); padding-top: 1.6rem; border-top: 1px solid var(--line-dark); display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 2.4rem; }
+  .platforms > span { font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; color: var(--slate-text); color: var(--silver); opacity: .75; }
+  .platforms ul { display: flex; flex-wrap: wrap; gap: .6rem 2.2rem; list-style: none; margin: 0; padding: 0; }
+  .platforms li { font: 600 1rem var(--font-head); color: var(--cloud); letter-spacing: -0.005em; }
+  @media (max-width: 860px) {
+    .hero { min-height: auto; padding-top: 4.5rem; }
+    .hero-art { width: 110vw; right: -55vw; top: 8%; margin-top: 0; opacity: .3; }
+  }
+  @media (prefers-reduced-motion: reduce) { .orbit-spin { animation: none; } }
+
+  /* LANDSCAPE */
+  .split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(3rem, 6vw, 6rem); align-items: start; }
+  .insights { list-style: none; padding: 0; margin: 2.5rem 0 0; border-top: 1px solid var(--line-light); }
+  .insights li, .reasons li { display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; padding: 1.5rem 0; border-bottom: 1px solid var(--line-light); }
+  .idx { font-size: .8rem; color: var(--slate-text); padding-top: .2rem; letter-spacing: .08em; }
+  .insights h3, .reasons h3 { margin-bottom: .35rem; font-size: 1.12rem; }
+  .flow { margin: 0; padding: clamp(1.5rem, 3vw, 2.25rem); background: var(--navy); position: sticky; top: calc(var(--header-h) + 2rem); border: 1px solid var(--deep); box-shadow: 0 40px 80px -40px rgba(7, 20, 38, .55); }
+  .q { border: 1px solid var(--line-dark-strong); padding: 1rem 1.2rem; background: var(--deep); }
+  .tag { display: block; font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: var(--ice); margin-bottom: .45rem; }
+  .q p { color: var(--cloud); font: 500 1.02rem/1.5 var(--font-head); margin: 0; }
+  .fan { width: 100%; height: 44px; display: block; fill: none; stroke: var(--silver); stroke-opacity: .35; stroke-width: 1; }
+  .fan path { vector-effect: non-scaling-stroke; stroke-dasharray: 3 5; animation: flow 2.8s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -16; } }
+  @media (prefers-reduced-motion: reduce) { .fan path { animation: none; } }
+  .nodes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+  .nodes li { text-align: center; font-size: .8rem; line-height: 1.3; padding: .7rem .35rem; border: 1px solid var(--line-dark-strong); color: var(--cloud); display: grid; justify-items: center; gap: .45rem; align-content: start; }
+  .surfaces li { font-weight: 600; background: rgba(140, 203, 255, .05); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ice); box-shadow: 0 0 10px rgba(140, 203, 255, .7); }
+  .sources li { color: var(--silver); border-style: dashed; }
+  .hub { display: flex; align-items: center; justify-content: center; gap: .6rem; padding: .75rem 1rem; border: 1px solid rgba(140, 203, 255, .45); color: var(--cloud); font: 600 .9rem var(--font-head); background: linear-gradient(180deg, rgba(140, 203, 255, .08), transparent); }
+  .flow figcaption { margin-top: 1.5rem; padding-top: 1.2rem; border-top: 1px solid var(--line-dark); font-size: .84rem; line-height: 1.6; color: var(--silver); }
+  @media (max-width: 960px) { .split { grid-template-columns: 1fr; } .flow { position: relative; top: 0; } }
+  @media (max-width: 480px) { .nodes li { font-size: .7rem; padding: .55rem .2rem; } .q p { font-size: .95rem; } }
+
+  /* MATRIX */
+  .matrix { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line-light); border-left: 1px solid var(--line-light); }
+  .matrix li { border-right: 1px solid var(--line-light); border-bottom: 1px solid var(--line-light); }
+  .matrix a { position: relative; display: flex; flex-direction: column; height: 100%; padding: clamp(1.6rem, 3vw, 2.4rem); text-decoration: none; color: inherit; transition: background .35s var(--ease); }
+  .matrix a::before { content: ''; position: absolute; left: -1px; right: -1px; top: -1px; height: 2px; background: var(--navy); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease); }
+  .matrix a:hover { background: var(--cloud); }
+  .matrix a:hover::before, .matrix a:focus-visible::before { transform: scaleX(1); }
+  .cell-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2.2rem; }
+  .ic { width: 52px; height: 52px; display: grid; place-items: center; border: 1px solid var(--line-light-strong); color: var(--navy); }
+  .num { font-size: .78rem; color: var(--slate-text); letter-spacing: .1em; }
+  .matrix h3 { margin-bottom: .6rem; }
+  .matrix p { font-size: .97rem; margin-bottom: 1.6rem; }
+  .more { margin-top: auto; display: inline-flex; align-items: center; gap: .4rem; font-size: .88rem; font-weight: 600; color: var(--navy); }
+  .more :global(.icon) { transition: transform .25s var(--ease); }
+  .matrix a:hover .more :global(.icon) { transform: translateX(4px); }
+  @media (max-width: 960px) { .matrix { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .matrix { grid-template-columns: 1fr; } }
+
+  /* PROCESS TIMELINE */
+  .timeline { list-style: none; margin: 0 0 3rem; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; position: relative; }
+  .timeline::before { content: ''; position: absolute; left: 0; right: 0; top: 18px; height: 1px; background: linear-gradient(90deg, var(--ice), rgba(199, 209, 220, .25)); transform-origin: left; }
+  .node { width: 38px; height: 38px; display: grid; place-items: center; background: var(--navy); border: 1px solid var(--line-dark-strong); position: relative; margin-bottom: 1.6rem; }
+  .step { display: block; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--ice); margin-bottom: .6rem; }
+  .timeline h3 { font-size: 1.5rem; margin-bottom: .5rem; }
+  .timeline p { font-size: .97rem; margin: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .js .timeline::before { transform: scaleX(0); transition: transform 1.6s var(--ease) .2s; }
+    .js .timeline.is-in::before { transform: scaleX(1); }
+    .js .timeline li { opacity: 0; transform: translateY(14px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: calc(.25s + var(--i) * .18s); }
+    .js .timeline.is-in li { opacity: 1; transform: none; }
+  }
+  @media (max-width: 860px) {
+    .timeline { grid-template-columns: 1fr; gap: 0; }
+    .timeline::before { left: 18px; right: auto; top: 0; bottom: 0; width: 1px; height: auto; background: linear-gradient(180deg, var(--ice), rgba(199, 209, 220, .2)); transform-origin: top; }
+    .js .timeline::before { transform: scaleY(0); }
+    .js .timeline.is-in::before { transform: scaleY(1); }
+    .timeline li { display: grid; grid-template-columns: 38px 1fr; column-gap: 1.25rem; padding-bottom: 2rem; }
+    .node { grid-row: span 3; margin: 0; }
+  }
+
+  /* INDUSTRIES */
+  .industries { overflow: hidden; isolation: isolate; }
+  .industries :global(.starfield) { opacity: .7; z-index: -1; }
+  .rel { position: relative; }
+  .ind-grid { list-style: none; margin: 0 0 3rem; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line-dark); }
+  .ind-grid li { padding: 2rem 1.6rem; border-bottom: 1px solid var(--line-dark); border-left: 1px solid var(--line-dark); color: var(--silver); }
+  .ind-grid li:nth-child(4n + 1) { padding-left: 0; border-left: 0; }
+  .ind-grid :global(.icon) { color: var(--ice); margin-bottom: 1.4rem; }
+  .ind-grid h3 { font-size: 1.1rem; margin-bottom: .4rem; }
+  .ind-grid p { font-size: .9rem; margin: 0; line-height: 1.55; }
+  .ind-grid .other h3 { color: var(--ice); }
+  @media (max-width: 960px) {
+    .ind-grid { grid-template-columns: 1fr 1fr; }
+    .ind-grid li:nth-child(n) { padding: 1.6rem 1.2rem; border-left: 1px solid var(--line-dark); }
+    .ind-grid li:nth-child(2n + 1) { padding-left: 0; border-left: 0; }
+  }
+
+  /* WHY */
+  .why { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(3rem, 7vw, 7rem); align-items: start; }
+  .why-intro { position: sticky; top: calc(var(--header-h) + 2.5rem); }
+  .reasons { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-light); }
+  .reasons li { padding: 1.9rem 0; }
+  .reasons h3 { font-size: 1.25rem; }
+  .honest { margin-top: 2.5rem; padding: 1.5rem 1.6rem; border-left: 2px solid var(--navy); background: var(--white); }
+  .honest h3 { display: flex; align-items: center; gap: .55rem; font-size: 1rem; margin-bottom: .5rem; }
+  .honest p { font-size: .95rem; color: var(--slate-text); }
+  @media (max-width: 960px) { .why { grid-template-columns: 1fr; } .why-intro { position: static; } }
 </style>

@@ -1,11 +1,29 @@
 ---
 import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import StarMark from '../components/StarMark.astro';
+import Starfield from '../components/Starfield.astro';
 import { url } from '../lib/url';
 ---
-<Base title="Page not found">
-  <section class="page-hero container center">
-    <span class="eyebrow">404</span>
-    <h1>That page doesn't exist.</h1>
-    <div class="btn-row" style="justify-content:center"><a class="btn btn-primary" href={url()}>Back home</a></div>
+<Base title="Page not found" noindex>
+  <section class="nf on-dark">
+    <Starfield count={140} seed={404} />
+    <div class="container inner">
+      <StarMark size={64} />
+      <span class="eyebrow">Error 404</span>
+      <h1>This page is off the map.</h1>
+      <p class="lead">The page you’re looking for doesn’t exist or has moved. Let’s get you back on course.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href={url()}>Return home <Icon name="arrow" /></a>
+        <a class="btn btn-outline" href={url('contact')}>Request a Free Audit</a>
+      </div>
+    </div>
   </section>
 </Base>
+<style>
+  .nf { position: relative; overflow: hidden; min-height: 72vh; display: grid; place-items: center; text-align: center; padding-block: 6rem; }
+  .inner { position: relative; display: grid; justify-items: center; }
+  .inner :global(.star-mark) { margin-bottom: 2rem; }
+  .lead { margin: 0 auto 2.2rem; }
+  .btn-row { justify-content: center; }
+</style>

@@ -1,36 +1,108 @@
 ---
 import Base from '../layouts/Base.astro';
-import CTA from '../components/CTA.astro';
+import PageHero from '../components/PageHero.astro';
+import AuditCTA from '../components/AuditCTA.astro';
+import StarMark from '../components/StarMark.astro';
 import { site } from '../site.config';
+
 const values = [
-  { t: 'Measured, not hyped', d: 'If we can’t measure an improvement, we don’t claim it.' },
-  { t: 'Vendor-neutral', d: 'No reseller deals. We recommend what tests best on your data.' },
-  { t: 'You own everything', d: 'Code, prompts, evals, and dashboards live in your systems.' },
+  { t: 'Analytical thinking', d: 'We look carefully before we recommend. Observations come first; conclusions follow from evidence.' },
+  { t: 'Research-driven strategy', d: 'Search platforms change frequently. We keep our approach grounded in current, observable behavior rather than assumptions.' },
+  { t: 'Practical recommendations', d: 'Advice is only valuable if it can be carried out. We focus on specific actions that fit your resources.' },
+  { t: 'Clear communication', d: 'No unnecessary jargon. We explain what we found, what it means, and what we suggest, in plain language.' },
+  { t: 'Long-term relationships', d: 'Visibility is built over time. We aim to be a steady, trusted advisor as your business and the search landscape evolve.' },
 ];
 ---
-<Base title="About" description={`About ${site.name}.`}>
-  <section class="page-hero container prose">
-    <span class="eyebrow">About</span>
-    <h1>Engineers who care about the bill.</h1>
-    <p class="placeholder">Placeholder: write your own story here. Who you are, why you started this, and what experience qualifies you. Real, specific details build far more trust than generic claims.</p>
-    <p class="lead">{site.name} helps companies get more out of the AI they already use. We work alongside your team to cut costs, speed up responses, and make quality measurable.</p>
-  </section>
-  <section class="container grid grid-3">
-    {values.map((v) => <div class="card"><h3>{v.t}</h3><p class="muted">{v.d}</p></div>)}
-  </section>
-  <section class="section container">
-    <h2>Team</h2>
-    <div class="grid grid-3" style="margin-top:1.5rem">
-      <div class="card">
-        <div class="avatar" aria-hidden="true">YN</div>
-        <h3>Your Name</h3>
-        <p class="muted">Founder</p>
-        <p class="placeholder" style="margin:0">Add a short bio and photo.</p>
+<Base title="About" description="Northstar Intelligence is a modern consultancy helping businesses navigate the changing landscape of AI-powered and traditional search.">
+  <PageHero
+    eyebrow="About Northstar"
+    title="A modern consultancy for a changing search landscape."
+    lead="The way customers find and evaluate businesses is shifting. Northstar Intelligence exists to help independent businesses navigate that shift with clarity, evidence, and practical guidance."
+    seed={51}
+  />
+
+  <section class="section on-white" aria-labelledby="mission-title">
+    <div class="container mission">
+      <div class="mark-col" data-reveal aria-hidden="true">
+        <div class="mark-wrap"><StarMark size={120} tone="dark" ring /></div>
+      </div>
+      <div>
+        <span class="eyebrow" data-reveal>Our purpose</span>
+        <h2 id="mission-title" data-reveal>Navigation, not guesswork.</h2>
+        <p class="lead" data-reveal>For centuries, the North Star has been a fixed point for finding direction. We take the same approach to digital visibility: establish where you are, identify where you want to be, and chart a practical course between the two.</p>
+        <p data-reveal>AI-assisted search has added new questions for business owners: How is my business being described? Is that information accurate? What can I actually do about it? We help answer those questions with careful analysis and honest advice, without hype and without promises no one can keep.</p>
+        <p class="quote mono" data-reveal>{site.positioning}</p>
       </div>
     </div>
   </section>
-  <CTA />
+
+  <section class="section on-cloud" aria-labelledby="values-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow" data-reveal>How we work</span>
+          <h2 id="values-title" data-reveal>The principles behind every engagement.</h2>
+        </div>
+      </div>
+      <ol class="values">
+        {values.map((v, i) => (
+          <li data-reveal>
+            <span class="mono">0{i + 1}</span>
+            <h3>{v.t}</h3>
+            <p class="muted">{v.d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section on-white" aria-labelledby="team-title">
+    <div class="container team">
+      <div>
+        <span class="eyebrow" data-reveal>Leadership</span>
+        <h2 id="team-title" data-reveal>The people behind Northstar.</h2>
+      </div>
+      <div class="founder" data-reveal>
+        <div class="portrait" aria-hidden="true"><StarMark size={44} tone="light" /></div>
+        <div class="placeholder">
+          <strong>Editable placeholder: founder profile</strong>
+          Add the founder’s name, title, photo, and a short factual biography here: relevant background, areas of focus, and why they started Northstar Intelligence. Include only real, verifiable details. Edit in <code>src/pages/about.astro</code>.
+        </div>
+      </div>
+      <div class="placeholder story" data-reveal>
+        <strong>Editable placeholder: company story</strong>
+        Optional: when and where Northstar Intelligence was founded, and the experience that informs its approach. Leave this out until you have details you are comfortable publishing.
+      </div>
+    </div>
+  </section>
+
+  <AuditCTA />
 </Base>
+
 <style>
-  .avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--line); display: grid; place-items: center; font-weight: 700; margin-bottom: 1rem; }
+  .mission { display: grid; grid-template-columns: .6fr 1.4fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  .mark-wrap { aspect-ratio: 1; display: grid; place-items: center; background: var(--cloud); border: 1px solid var(--line-light); max-width: 320px; }
+  .mission p:not(.lead) { max-width: 42rem; }
+  .quote { margin-top: 2rem; padding-top: 1.4rem; border-top: 1px solid var(--line-light); color: var(--navy); font-size: .9rem; letter-spacing: .04em; }
+  .values { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 2px solid var(--navy); }
+  .values li { padding: 1.8rem 1.4rem 0 0; }
+  .values li + li { padding-left: 1.4rem; border-left: 1px solid var(--line-light); }
+  .values .mono { font-size: .78rem; color: var(--slate-text); }
+  .values h3 { font-size: 1.15rem; margin: .8rem 0 .5rem; }
+  .values p { font-size: .94rem; }
+  .team { display: grid; gap: 2rem; }
+  .founder { display: grid; grid-template-columns: 160px 1fr; gap: 1.5rem; align-items: start; max-width: 860px; }
+  .portrait { aspect-ratio: 4 / 5; background: var(--navy); display: grid; place-items: center; }
+  .story { max-width: 860px; }
+  @media (max-width: 1080px) {
+    .values { grid-template-columns: 1fr 1fr; row-gap: 2rem; }
+    .values li:nth-child(n) { padding-left: 0; border-left: 0; padding-right: 1.4rem; }
+    .values li:nth-child(2n) { padding-left: 1.4rem; border-left: 1px solid var(--line-light); }
+  }
+  @media (max-width: 760px) { .mission { grid-template-columns: 1fr; } .mark-col { display: none; } }
+  @media (max-width: 560px) {
+    .values { grid-template-columns: 1fr; }
+    .values li:nth-child(2n) { padding-left: 0; border-left: 0; }
+    .founder { grid-template-columns: 1fr; } .portrait { max-width: 160px; }
+  }
 </style>
