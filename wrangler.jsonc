@@ -1,0 +1,11 @@
+// Cloudflare Workers config: serves the static site built into dist/.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "northstar-intelligence",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./dist",
+    // Show the site's own 404 page for unknown URLs instead of a blank page.
+    "not_found_handling": "404-page"
+  }
+}
