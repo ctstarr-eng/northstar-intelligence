@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import CTA from '../components/CTA.astro';
+const template = [
+  { label: 'Client', value: 'Industry and size (name only with permission)' },
+  { label: 'Problem', value: 'What was wrong, in the client’s words' },
+  { label: 'Baseline', value: 'Measured cost / latency / quality before' },
+  { label: 'What we changed', value: 'The 2–4 changes that mattered most' },
+  { label: 'Result', value: 'Measured after numbers, and over what time period' },
+];
+---
+<Base title="Case studies" description="Measured results from AI optimization engagements.">
+  <section class="page-hero container">
+    <span class="eyebrow">Case studies</span>
+    <h1>Results we can show you.</h1>
+    <p class="placeholder">Placeholder page. Replace with real case studies as you complete engagements. Each one should follow the structure below. Publishing invented clients or results is false advertising, so leave this empty until you have real ones.</p>
+  </section>
+  <section class="container">
+    <div class="card">
+      <h2>Case study template</h2>
+      <dl class="tpl">
+        {template.map((t) => (<><dt>{t.label}</dt><dd class="muted">{t.value}</dd></>))}
+      </dl>
+    </div>
+  </section>
+  <CTA title="Want to be the first case study?" text="Early clients get a reduced rate in exchange for permission to publish anonymized results." />
+</Base>
+<style>
+  .tpl { display: grid; grid-template-columns: 180px 1fr; gap: .8rem 1.5rem; margin: 1.5rem 0 0; }
+  dt { font-weight: 600; }
+  dd { margin: 0; }
+  @media (max-width: 600px) { .tpl { grid-template-columns: 1fr; gap: .2rem; } dd { margin-bottom: .8rem; } }
+</style>

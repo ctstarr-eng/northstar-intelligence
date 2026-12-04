@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import CTA from '../components/CTA.astro';
+import { site } from '../site.config';
+const values = [
+  { t: 'Measured, not hyped', d: 'If we can’t measure an improvement, we don’t claim it.' },
+  { t: 'Vendor-neutral', d: 'No reseller deals. We recommend what tests best on your data.' },
+  { t: 'You own everything', d: 'Code, prompts, evals, and dashboards live in your systems.' },
+];
+---
+<Base title="About" description={`About ${site.name}.`}>
+  <section class="page-hero container prose">
+    <span class="eyebrow">About</span>
+    <h1>Engineers who care about the bill.</h1>
+    <p class="placeholder">Placeholder: write your own story here. Who you are, why you started this, and what experience qualifies you. Real, specific details build far more trust than generic claims.</p>
+    <p class="lead">{site.name} helps companies get more out of the AI they already use. We work alongside your team to cut costs, speed up responses, and make quality measurable.</p>
+  </section>
+  <section class="container grid grid-3">
+    {values.map((v) => <div class="card"><h3>{v.t}</h3><p class="muted">{v.d}</p></div>)}
+  </section>
+  <section class="section container">
+    <h2>Team</h2>
+    <div class="grid grid-3" style="margin-top:1.5rem">
+      <div class="card">
+        <div class="avatar" aria-hidden="true">YN</div>
+        <h3>Your Name</h3>
+        <p class="muted">Founder</p>
+        <p class="placeholder" style="margin:0">Add a short bio and photo.</p>
+      </div>
+    </div>
+  </section>
+  <CTA />
+</Base>
+<style>
+  .avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--line); display: grid; place-items: center; font-weight: 700; margin-bottom: 1rem; }
+</style>

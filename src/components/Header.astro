@@ -1,0 +1,53 @@
+---
+import { site, nav } from '../site.config';
+import { url } from '../lib/url';
+const current = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '');
+---
+<header class="hdr">
+  <div class="container bar">
+    <a class="brand" href={url()}>
+      <img src={url('favicon.svg')} alt="" width="28" height="28" />
+      <span>{site.name}</span>
+    </a>
+    <button class="menu-btn" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+      <span></span><span></span>
+    </button>
+    <nav id="site-nav" class="nav">
+      {nav.map((item) => (
+        <a href={url(item.href)} aria-current={current.startsWith('/' + item.href) ? 'page' : undefined}>{item.label}</a>
+      ))}
+      <a class="btn btn-primary cta" href={url('contact')}>Book a free audit</a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
+  const nav = document.getElementById('site-nav');
+  btn?.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!open));
+    nav?.classList.toggle('open', !open);
+  });
+</script>
+
+<style>
+  .hdr { position: sticky; top: 0; z-index: 50; background: rgba(11,14,19,.82); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .bar { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .brand { display: flex; align-items: center; gap: .6rem; color: var(--text); font-weight: 700; font-size: 1.05rem; }
+  .brand:hover { text-decoration: none; }
+  .nav { display: flex; align-items: center; gap: 1.6rem; }
+  .nav a:not(.btn) { color: var(--muted); font-size: .95rem; }
+  .nav a:not(.btn):hover, .nav a[aria-current='page'] { color: var(--text); text-decoration: none; }
+  .cta { padding: .6rem 1.1rem; font-size: .9rem; }
+  .menu-btn { display: none; background: none; border: 0; padding: .5rem; cursor: pointer; }
+  .menu-btn span { display: block; width: 22px; height: 2px; background: var(--text); margin: 5px 0; }
+  @media (max-width: 900px) {
+    .menu-btn { display: block; }
+    .nav { display: none; position: absolute; top: 68px; left: 0; right: 0; flex-direction: column; align-items: stretch;
+      gap: 0; background: var(--bg-2); border-bottom: 1px solid var(--line); padding: .5rem 1.25rem 1.25rem; }
+    .nav.open { display: flex; }
+    .nav a:not(.btn) { padding: .8rem 0; border-bottom: 1px solid var(--line); }
+    .cta { margin-top: 1rem; justify-content: center; }
+  }
+</style>

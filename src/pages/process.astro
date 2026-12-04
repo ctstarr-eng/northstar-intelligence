@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import CTA from '../components/CTA.astro';
+import { process } from '../data/services';
+const faqs = [
+  { q: 'Do you need access to our production systems?', a: 'For the audit we usually need read access to usage logs and billing data, plus a sample of real requests. We can work under your NDA and inside your cloud account so data never leaves it.' },
+  { q: 'Which AI providers do you work with?', a: 'We are vendor-neutral and work with the major hosted model providers as well as open-weight models you run yourself. Recommendations are based on test results on your data, not partnerships.' },
+  { q: 'What if the audit finds nothing worth fixing?', a: 'Then we tell you that. You keep the findings report and owe nothing beyond the audit.' },
+  { q: 'Will our team be able to maintain the changes?', a: 'Yes. Hand-off includes documentation, evaluation suites, dashboards, and a training session. We build inside your codebase, not a proprietary platform.' },
+];
+---
+<Base title="Process" description="How an AI optimization engagement works: audit, plan, optimize, measure.">
+  <section class="page-hero container">
+    <span class="eyebrow">Process</span>
+    <h1>Measure first. Change second. Prove it third.</h1>
+    <p class="lead">Every recommendation is tied to a metric agreed up front, so the result of the engagement is a number, not an opinion.</p>
+  </section>
+  <section class="container timeline">
+    {process.map((p) => (
+      <div class="t-item">
+        <span class="num">{p.step}</span>
+        <div class="card">
+          <h2>{p.title} <small class="muted">· {p.time}</small></h2>
+          <p class="muted">{p.text}</p>
+        </div>
+      </div>
+    ))}
+  </section>
+  <section class="section">
+    <div class="container prose">
+      <span class="eyebrow">FAQ</span>
+      <h2>Common questions</h2>
+      {faqs.map((f) => (
+        <details class="card faq"><summary>{f.q}</summary><p class="muted">{f.a}</p></details>
+      ))}
+    </div>
+  </section>
+  <CTA />
+</Base>
+<style>
+  .timeline { display: grid; gap: 1.25rem; max-width: 52rem; }
+  .t-item { display: grid; grid-template-columns: 60px 1fr; gap: 1rem; align-items: start; }
+  .num { font: 700 1.4rem var(--mono); color: var(--accent); padding-top: 1.6rem; }
+  .t-item h2 { font-size: 1.4rem; }
+  .t-item small { font-weight: 400; font-size: .95rem; }
+  .faq { margin: .75rem 0; padding: 1.1rem 1.4rem; }
+  .faq summary { cursor: pointer; font-weight: 600; }
+  .faq p { margin: .8rem 0 0; }
+</style>

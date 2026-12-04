@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { url } from '../../lib/url';
+const posts = (await getCollection('insights', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+---
+<Base title="Insights" description="Practical writing on reducing AI cost, latency, and errors.">
+  <section class="page-hero container">
+    <span class="eyebrow">Insights</span>
+    <h1>Notes on making AI cheaper and better.</h1>
+    <p class="lead">Practical, vendor-neutral write-ups. Add a post by dropping a Markdown file into <code>src/content/insights/</code>.</p>
+  </section>
+  <section class="container grid grid-2">
+    {posts.map((p) => (
+      <a class="card post" href={url(`insights/${p.id}`)}>
+        <time class="muted" datetime={p.data.date.toISOString()}>{fmt(p.data.date)}</time>
+        <h2>{p.data.title}</h2>
+        <p class="muted">{p.data.description}</p>
+      </a>
+    ))}
+  </section>
+  <div class="section"></div>
+</Base>
+<style>
+  .post { color: var(--text); }
+  .post:hover { text-decoration: none; border-color: var(--accent); }
+  .post h2 { font-size: 1.35rem; margin-top: .5rem; }
+  time { font-size: .85rem; }
+</style>

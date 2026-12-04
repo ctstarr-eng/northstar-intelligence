@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+const action = site.formspreeId ? `https://formspree.io/f/${site.formspreeId}` : `mailto:${site.email}`;
+---
+<Base title="Contact" description="Book a free AI cost and performance audit call.">
+  <section class="page-hero container wrap">
+    <div>
+      <span class="eyebrow">Contact</span>
+      <h1>Book a free audit call.</h1>
+      <p class="lead">Tell us a little about your AI setup. We'll reply within one business day.</p>
+      <ul class="check">
+        <li>30 minutes, no slides</li>
+        <li>We'll point out at least three things to look at</li>
+        <li>Happy to sign your NDA first</li>
+      </ul>
+      <p class="muted">Or email <a href={`mailto:${site.email}`}>{site.email}</a></p>
+      {site.bookingUrl && <a class="btn btn-ghost" href={site.bookingUrl} target="_blank" rel="noopener">Pick a time on the calendar →</a>}
+    </div>
+    <form class="card form" method="POST" action={action} enctype={site.formspreeId ? undefined : 'text/plain'}>
+      <label>Name<input name="name" required autocomplete="name" /></label>
+      <label>Work email<input name="email" type="email" required autocomplete="email" /></label>
+      <label>Company<input name="company" autocomplete="organization" /></label>
+      <label>Monthly AI spend (approx.)
+        <select name="spend">
+          <option>Not sure</option><option>Under $1k</option><option>$1k–$10k</option><option>$10k–$50k</option><option>$50k+</option>
+        </select>
+      </label>
+      <label>What would you like to improve?<textarea name="message" rows="5" required></textarea></label>
+      <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <button class="btn btn-primary" type="submit">Send →</button>
+      {!site.formspreeId && <p class="placeholder" style="margin:0">Form not connected yet: it opens the visitor's email app. Add a Formspree ID in <code>src/site.config.ts</code> to receive submissions directly.</p>}
+    </form>
+  </section>
+</Base>
+<style>
+  .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+  @media (max-width: 850px) { .wrap { grid-template-columns: 1fr; } }
+  .form { display: grid; gap: 1rem; }
+  label { display: grid; gap: .4rem; font-size: .92rem; font-weight: 600; }
+  input, select, textarea { font: inherit; font-weight: 400; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: .75rem .9rem; }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; }
+  .hp { position: absolute; left: -9999px; }
+  .form .btn { justify-content: center; }
+</style>

@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import CTA from '../components/CTA.astro';
+import { services } from '../data/services';
+---
+<Base title="Services" description="AI cost reduction, latency optimization, quality and accuracy, evaluation, workflow automation, and AI strategy.">
+  <section class="page-hero container">
+    <span class="eyebrow">Services</span>
+    <h1>Every lever that makes AI cheaper, faster, and better.</h1>
+    <p class="lead">Engage us for one area or the full stack. Every engagement starts with a baseline measurement so you can see exactly what changed.</p>
+  </section>
+  <section class="container list">
+    {services.map((s, i) => (
+      <article id={s.slug} class="card row">
+        <div>
+          <div class="icon">{s.icon}</div>
+          <h2>{s.title}</h2>
+          <p class="muted">{s.summary}</p>
+        </div>
+        <ul class="check">{s.points.map((p) => <li>{p}</li>)}</ul>
+      </article>
+    ))}
+  </section>
+  <CTA />
+</Base>
+<style>
+  .list { display: grid; gap: 1.25rem; }
+  .row { display: grid; grid-template-columns: 1fr 1.2fr; gap: 2rem; scroll-margin-top: 90px; }
+  .row h2 { font-size: 1.5rem; }
+  .row .check { margin-top: 0; }
+  @media (max-width: 800px) { .row { grid-template-columns: 1fr; gap: .5rem; } }
+</style>

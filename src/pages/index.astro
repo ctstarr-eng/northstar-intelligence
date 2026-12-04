@@ -1,0 +1,99 @@
+---
+import Base from '../layouts/Base.astro';
+import CTA from '../components/CTA.astro';
+import { site } from '../site.config';
+import { services, process } from '../data/services';
+import { url } from '../lib/url';
+---
+<Base>
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow">AI optimization consulting</span>
+      <h1>{site.tagline}</h1>
+      <p class="lead">{site.description}</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href={url('contact')}>Book a free audit →</a>
+        <a class="btn btn-ghost" href={url('services')}>What we do</a>
+      </div>
+      <div class="metrics">
+        <div><strong>Cost</strong><span>Spend per request, per feature, per customer</span></div>
+        <div><strong>Speed</strong><span>Time-to-first-token and end-to-end latency</span></div>
+        <div><strong>Quality</strong><span>Accuracy measured on your real data</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="container">
+      <span class="eyebrow">The problem</span>
+      <h2>Most AI features ship fast, then quietly get expensive and unreliable.</h2>
+      <div class="grid grid-3" style="margin-top:2rem">
+        <div class="card"><h3>Bills that grow faster than usage</h3><p class="muted">Every request goes to the largest model, prompts carry thousands of unused tokens, and nothing is cached.</p></div>
+        <div class="card"><h3>Slow responses users abandon</h3><p class="muted">Sequential calls, oversized context, and no streaming add seconds nobody notices until churn does.</p></div>
+        <div class="card"><h3>No way to know if it's working</h3><p class="muted">Without evaluations, every prompt tweak or model upgrade is a guess that can break production.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <span class="eyebrow">Services</span>
+      <h2>What we optimize</h2>
+      <div class="grid grid-3" style="margin-top:2rem">
+        {services.map((s) => (
+          <a class="card svc" href={url(`services#${s.slug}`)}>
+            <div class="icon">{s.icon}</div>
+            <h3>{s.title}</h3>
+            <p class="muted">{s.summary}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt">
+    <div class="container">
+      <span class="eyebrow">How it works</span>
+      <h2>A measured process, not a black box</h2>
+      <ol class="steps">
+        {process.map((p) => (
+          <li class="card">
+            <span class="num">{p.step}</span>
+            <h3>{p.title} <small class="muted">{p.time}</small></h3>
+            <p class="muted">{p.text}</p>
+          </li>
+        ))}
+      </ol>
+      <a class="btn btn-ghost" href={url('process')}>Process in detail →</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <span class="eyebrow">Results</span>
+      <h2>Proof, not promises</h2>
+      <p class="placeholder">Placeholder: add real client results here once you have them (with the client's permission). Don't publish numbers you can't back up.</p>
+      <a class="btn btn-ghost" href={url('case-studies')}>Case studies →</a>
+    </div>
+  </section>
+
+  <CTA />
+</Base>
+
+<style>
+  .hero { padding: clamp(5rem, 12vw, 9rem) 0 clamp(4rem, 8vw, 6rem);
+    background: radial-gradient(900px 500px at 85% -10%, rgba(124,242,196,.14), transparent 60%),
+                radial-gradient(700px 400px at -10% 20%, rgba(138,180,255,.10), transparent 60%); }
+  .hero h1 { max-width: 15ch; }
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 4rem; max-width: 52rem; }
+  .metrics div { border-left: 2px solid var(--accent); padding-left: 1rem; }
+  .metrics strong { display: block; font-size: 1.1rem; }
+  .metrics span { color: var(--muted); font-size: .92rem; }
+  @media (max-width: 700px) { .metrics { grid-template-columns: 1fr; } }
+  .svc { color: var(--text); transition: border-color .15s, transform .15s; }
+  .svc:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-2px); }
+  .steps { list-style: none; padding: 0; margin: 2rem 0; display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .num { font: 700 .85rem var(--mono); color: var(--accent); }
+  .steps h3 { margin-top: .5rem; }
+  .steps small { font-weight: 400; font-size: .85rem; }
+</style>
