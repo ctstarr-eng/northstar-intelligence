@@ -164,7 +164,7 @@ src/
   site.config.ts        ← business details, contact info, form endpoint
   data/                 ← services, industries, process content
   pages/                ← one file per page
-  components/           ← Header, Footer, Logo, StarMark, Icon, Starfield, PageHero, AuditCTA
+  components/           ← Header, Footer, Logo, StarMark, Icon, Sky (animated starfield), RevealText, PageHero, AuditCTA; home/ holds the home-page visuals
   lib/                  ← URL helper, form validation, form submission
   styles/global.css     ← design system (brand colors, typography, buttons)
 public/                 ← favicon, social image, robots.txt
