@@ -75,5 +75,5 @@ const { email, phone, location } = site.contact;
   .tm { max-width: 46rem; }
   @media (max-width: 1080px) { .top { grid-template-columns: 1fr 1fr 1fr; } .brand-col { grid-column: 1 / -1; } }
   @media (max-width: 640px) { .top { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 420px) { .top { grid-template-columns: 1fr; } }
+  @media (max-width: 420px) { .top { grid-template-columns: minmax(0, 1fr); } }
 </style>

@@ -1,0 +1,11 @@
+---
+// Headline that rises in word by word when it enters the viewport.
+// Screen readers get the plain sentence; the animated words are aria-hidden.
+interface Props { text: string; as?: 'h1' | 'h2' | 'h3' | 'p'; class?: string; id?: string; delay?: number; }
+const { text, as: Tag = 'h2', class: cls, id, delay = 0 } = Astro.props;
+const words = text.split(' ');
+---
+<Tag class:list={['split', cls]} id={id} data-reveal-split style={`--d0:${delay}s`}>
+  <span class="sr-only">{text}</span>
+  <span aria-hidden="true">{words.map((w, i) => <><span class="w"><span style={`--i:${i}`}>{w}</span></span>{i < words.length - 1 ? ' ' : ''}</>)}</span>
+</Tag>

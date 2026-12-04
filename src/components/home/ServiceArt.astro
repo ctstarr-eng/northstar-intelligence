@@ -1,0 +1,86 @@
+---
+// Small custom line illustrations for each service. Strokes draw in when the
+// parent [data-reveal] element enters view, then loop a subtle motion.
+interface Props { kind: 'audit' | 'content' | 'code' | 'authority' | 'compass' | 'route'; }
+const { kind } = Astro.props;
+---
+<svg class:list={['art', `art-${kind}`]} viewBox="0 0 160 90" aria-hidden="true" focusable="false">
+  {kind === 'audit' && (
+    <>
+      <rect class="d" x="22" y="10" width="76" height="70" rx="2" pathLength="1" />
+      {[24, 34, 44, 54, 64].map((y, i) => <path class="d f" d={`M32 ${y}h${[52, 40, 56, 34, 46][i]}`} pathLength="1" />)}
+      <g class="lens"><circle class="d a" cx="104" cy="46" r="17" pathLength="1" /><path class="d a" d="M116 58l16 16" pathLength="1" /></g>
+    </>
+  )}
+  {kind === 'content' && (
+    <>
+      <path class="d" d="M40 8h52l18 18v56H40z" pathLength="1" />
+      <path class="d" d="M92 8v18h18" pathLength="1" />
+      {[34, 44, 54, 64].map((y, i) => <path class={`d grow g${i}`} d={`M52 ${y}h${[46, 38, 46, 26][i]}`} pathLength="1" />)}
+      <circle class="spark a" cx="124" cy="22" r="2.5" />
+    </>
+  )}
+  {kind === 'code' && (
+    <>
+      <path class="d" d="M50 26 30 45l20 19" pathLength="1" /><path class="d" d="M110 26l20 19-20 19" pathLength="1" />
+      <path class="d a" d="M88 18 72 72" pathLength="1" />
+      {[[58, 45], [80, 30], [102, 45]].map(([x, y], i) => <circle class={`node n${i} a`} cx={x} cy={y} r="2.5" />)}
+    </>
+  )}
+  {kind === 'authority' && (
+    <>
+      <g class="orbit"><ellipse class="d f" cx="80" cy="45" rx="62" ry="22" pathLength="1" /><circle class="sat a" cx="142" cy="45" r="3" /></g>
+      <path class="d" d="M80 10l24 9v20c0 16-10 28-24 34-14-6-24-18-24-34V19z" pathLength="1" />
+      <path class="d a" d="M70 42l7 7 14-14" pathLength="1" />
+    </>
+  )}
+  {kind === 'compass' && (
+    <>
+      <circle class="d" cx="80" cy="45" r="36" pathLength="1" />
+      <circle class="d f" cx="80" cy="45" r="22" pathLength="1" />
+      <g class="sweep"><path d="M80 45 L80 9 A36 36 0 0 1 105.5 19.5 Z" class="cone" /><path class="a" d="M80 45 L80 9" /></g>
+      {[[62, 28], [101, 55], [70, 66]].map(([x, y], i) => <circle class={`blip b${i}`} cx={x} cy={y} r="2.5" />)}
+    </>
+  )}
+  {kind === 'route' && (
+    <>
+      <path class="d f" d="M22 70 C50 70 46 20 80 20 S110 70 138 70" pathLength="1" />
+      <path class="trail a" d="M22 70 C50 70 46 20 80 20 S110 70 138 70" pathLength="1" />
+      <circle class="d" cx="22" cy="70" r="5" pathLength="1" /><circle class="d a" cx="138" cy="70" r="5" pathLength="1" />
+      {[[50, 46], [80, 20], [110, 46]].map(([x, y]) => <circle class="stop" cx={x} cy={y} r="2.5" />)}
+    </>
+  )}
+</svg>
+
+<style>
+  .art { width: 100%; max-width: 168px; height: auto; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; color: var(--navy); overflow: visible; }
+  .a { stroke: var(--art-accent, var(--ice)); }
+  .f { stroke-opacity: .35; }
+  .node, .spark, .sat, .stop, .blip { fill: var(--art-accent, var(--ice)); stroke: none; }
+  .cone { fill: var(--art-accent, var(--ice)); fill-opacity: .12; stroke: none; }
+
+  /* Draw-in when revealed */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .d { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s cubic-bezier(.65, 0, .35, 1) .15s; }
+    :global(.js .is-in) .d { stroke-dashoffset: 0; }
+
+    .lens { animation: scan 6s ease-in-out infinite; }
+    @keyframes scan { 0%, 100% { transform: translate(0, 0); } 35% { transform: translate(-46px, -14px); } 65% { transform: translate(-30px, 14px); } }
+    .grow { transform-box: fill-box; transform-origin: left; animation: grow 5s ease-in-out infinite; }
+    .g1 { animation-delay: .3s; } .g2 { animation-delay: .6s; } .g3 { animation-delay: .9s; }
+    @keyframes grow { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.55); } }
+    .spark { animation: twinkle 2.4s ease-in-out infinite; }
+    .node { animation: twinkle 2.4s ease-in-out infinite; } .n1 { animation-delay: .4s; } .n2 { animation-delay: .8s; }
+    @keyframes twinkle { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+    .orbit { transform-origin: 80px 45px; animation: tilt 9s ease-in-out infinite; }
+    .sat { offset-path: path('M142 45 A62 22 0 1 1 18 45 A62 22 0 1 1 142 45'); animation: orbit 7s linear infinite; }
+    @keyframes orbit { to { offset-distance: 100%; } }
+    @keyframes tilt { 50% { transform: rotate(-4deg); } }
+    .sweep { transform-origin: 80px 45px; animation: spin 4.5s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .blip { animation: twinkle 4.5s ease-in-out infinite; } .b1 { animation-delay: 1.5s; } .b2 { animation-delay: 3s; }
+    .trail { stroke-dasharray: .12 .88; animation: travel 3.6s linear infinite; stroke-width: 2.2; }
+    @keyframes travel { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  }
+  @media (prefers-reduced-motion: reduce) { .trail { display: none; } }
+</style>

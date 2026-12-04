@@ -2,12 +2,12 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import StarMark from '../components/StarMark.astro';
-import Starfield from '../components/Starfield.astro';
+import Sky from '../components/Sky.astro';
 import { url } from '../lib/url';
 ---
 <Base title="Page not found" noindex>
   <section class="nf on-dark">
-    <Starfield count={140} seed={404} />
+    <Sky />
     <div class="container inner">
       <StarMark size={64} />
       <span class="eyebrow">Error 404</span>

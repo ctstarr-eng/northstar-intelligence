@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import RevealText from '../components/RevealText.astro';
 import Icon from '../components/Icon.astro';
 import StarMark from '../components/StarMark.astro';
 import AuditCTA from '../components/AuditCTA.astro';
@@ -30,11 +31,10 @@ const principles = [
   <section class="section on-white" aria-labelledby="stages-title">
     <div class="container stages-wrap">
       <div class="stages-intro">
-        <span class="eyebrow" data-reveal>The client experience</span>
-        <h2 id="stages-title" data-reveal>Six stages.</h2>
+        <RevealText id="stages-title" text="Six stages." />
         <p class="lead" data-reveal>You always know what happens next, what we need from you, and what you’ll receive.</p>
       </div>
-      <ol class="stages">
+      <ol class="stages" data-stages>
         {processDetail.map((s, i) => (
           <li data-reveal>
             <span class="node" aria-hidden="true"><StarMark size={20} tone="light" /></span>
@@ -53,8 +53,7 @@ const principles = [
   <section class="section on-dark alongside" aria-labelledby="alongside-title">
     <div class="container two">
       <div>
-        <span class="eyebrow" data-reveal>Working with your provider</span>
-        <h2 id="alongside-title" data-reveal>We work alongside the people who already run your website.</h2>
+        <RevealText id="alongside-title" text="We work alongside the people who already run your website." />
         <p class="lead" data-reveal>Northstar Intelligence does not need to host, rebuild, or directly code your website. We provide clear, specific recommendations, and we can coordinate with your web developer, agency, or in-house team to see them implemented correctly.</p>
         <div class="no" data-reveal>
           <span class="mono label">You don’t need to</span>
@@ -76,8 +75,7 @@ const principles = [
     <div class="container">
       <div class="section-head">
         <div>
-          <span class="eyebrow" data-reveal>Our recommendations</span>
-          <h2 id="principles-title" data-reveal>Practical, specific, and tailored to you.</h2>
+          <RevealText id="principles-title" text="Practical, specific, and tailored to you." />
         </div>
         <p class="lead" data-reveal>A recommendation is only useful if it can be acted on. Every one we make is held to four standards.</p>
       </div>
@@ -92,11 +90,34 @@ const principles = [
   <AuditCTA title="Start with a complimentary initial assessment." text="Share your website and we’ll identify potential opportunities and areas for improvement, then discuss whether deeper work makes sense." />
 </Base>
 
+<script>
+  const list = document.querySelector<HTMLElement>('[data-stages]');
+  if (list) {
+    const items = [...list.querySelectorAll('li')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const r = list.getBoundingClientRect();
+      const p = reduce ? 1 : Math.max(0, Math.min(1, (innerHeight * 0.6 - r.top) / r.height));
+      list.style.setProperty('--p', p.toFixed(3));
+      items.forEach((li) => li.classList.toggle('lit', reduce || li.getBoundingClientRect().top < innerHeight * 0.6));
+    };
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+  }
+</script>
+
 <style>
   .stages-wrap { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: start; }
   .stages-intro { position: sticky; top: calc(var(--header-h) + 2.5rem); }
   .stages { list-style: none; margin: 0; padding: 0; position: relative; }
-  .stages::before { content: ''; position: absolute; left: 19px; top: 8px; bottom: 8px; width: 1px; background: linear-gradient(180deg, var(--navy), var(--line-light-strong)); }
+  .stages { --p: 0; }
+  .stages::before { content: ''; position: absolute; left: 19px; top: 8px; bottom: 8px; width: 1px; background: var(--line-light-strong); }
+  .stages::after { content: ''; position: absolute; left: 19px; top: 8px; bottom: 8px; width: 1px; background: var(--navy); transform-origin: top; transform: scaleY(var(--p)); }
+  .node { z-index: 1; transition: background .5s, box-shadow .5s; }
+  .stages li.lit .node { box-shadow: 0 0 0 5px rgba(16, 36, 61, .08); }
+  .stages li:not(.lit) .node { background: var(--deep); opacity: .55; }
   .stages li { display: grid; grid-template-columns: 40px 1fr; gap: 1.6rem; padding-bottom: 2.6rem; position: relative; }
   .stages li:last-child { padding-bottom: 0; }
   .node { width: 40px; height: 40px; display: grid; place-items: center; background: var(--navy); position: relative; }
@@ -104,7 +125,7 @@ const principles = [
   .stages h3 { font-size: 1.4rem; margin: .35rem 0 .6rem; }
   .you { margin-top: 1rem; padding: .8rem 1rem; background: var(--cloud); border-left: 2px solid var(--navy); font-size: .92rem; display: flex; gap: .75rem; flex-wrap: wrap; align-items: baseline; }
   .you .mono { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--slate-text); }
-  @media (max-width: 960px) { .stages-wrap { grid-template-columns: 1fr; } .stages-intro { position: static; } }
+  @media (max-width: 960px) { .stages-wrap { grid-template-columns: minmax(0, 1fr); } .stages-intro { position: static; } }
 
   .two { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(3rem, 6vw, 6rem); align-items: center; }
   .no { margin-top: 2.2rem; border-top: 1px solid var(--line-dark); padding-top: 1.5rem; }
@@ -120,8 +141,8 @@ const principles = [
   .ns { border-color: rgba(140, 203, 255, .55); background: linear-gradient(180deg, rgba(140, 203, 255, .1), rgba(16, 36, 61, .6)); }
   .link { height: 44px; display: grid; place-items: center; }
   .link span { width: 1px; height: 100%; background: repeating-linear-gradient(180deg, var(--ice) 0 4px, transparent 4px 9px); opacity: .7; }
-  @media (max-width: 960px) { .two { grid-template-columns: 1fr; } }
-  @media (max-width: 520px) { .no ul { grid-template-columns: 1fr; } }
+  @media (max-width: 960px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 520px) { .no ul { grid-template-columns: minmax(0, 1fr); } }
 
   .principles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--navy); }
   .principles li { padding: 1.8rem 1.5rem 0 0; }
@@ -132,5 +153,5 @@ const principles = [
     .principles { grid-template-columns: 1fr 1fr; row-gap: 2rem; }
     .principles li:nth-child(odd) { padding-left: 0; border-left: 0; }
   }
-  @media (max-width: 520px) { .principles { grid-template-columns: 1fr; } .principles li + li { padding-left: 0; border-left: 0; } }
+  @media (max-width: 520px) { .principles { grid-template-columns: minmax(0, 1fr); } .principles li + li { padding-left: 0; border-left: 0; } }
 </style>

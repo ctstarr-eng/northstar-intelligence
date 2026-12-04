@@ -2,116 +2,87 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import StarMark from '../components/StarMark.astro';
-import Starfield from '../components/Starfield.astro';
+import Sky from '../components/Sky.astro';
+import RevealText from '../components/RevealText.astro';
 import AuditCTA from '../components/AuditCTA.astro';
+import HeroConsole from '../components/home/HeroConsole.astro';
+import SearchShift from '../components/home/SearchShift.astro';
+import ServiceArt from '../components/home/ServiceArt.astro';
+import IndustryMap from '../components/home/IndustryMap.astro';
 import { serviceSummaries } from '../data/services';
-import { industryCategories } from '../data/industries';
 import { processSummary } from '../data/process';
 import { url } from '../lib/url';
 
 const surfaces = ['ChatGPT', 'Google AI Overviews', 'Perplexity', 'Google Search'];
-const sources = ['Your website', 'Structured data', 'Business listings', 'Reviews & mentions'];
-const insights = [
-  { t: 'Answers, not only links', d: 'AI-assisted tools often respond with a written summary that may name specific businesses, alongside or instead of a list of links.' },
-  { t: 'Information from many places', d: 'Those summaries can draw on your website, business listings, structured data, reviews, and other mentions across the web.' },
-  { t: 'Clarity and consistency count', d: 'When information is clear, specific, and consistent, it is easier for both people and machines to represent your business accurately.' },
-];
 const reasons = [
-  { t: 'Research-driven recommendations', d: 'Every recommendation is grounded in what we observe about your website, your market, and how search platforms currently behave.' },
-  { t: 'Industry-aware analysis', d: 'A dental practice, a law firm, and a roofing company are researched differently by customers. Our analysis reflects that.' },
-  { t: 'Practical implementation plans', d: 'Prioritized, specific actions your team or website provider can carry out, without unnecessary rebuilds.' },
-  { t: 'Clear reporting', d: 'Plain-language findings that separate what we observed from what we recommend, and explain why.' },
-  { t: 'Long-term digital visibility', d: 'We focus on durable fundamentals rather than short-term tricks, so your information stays accurate as platforms evolve.' },
+  { t: 'Research before recommendations', d: 'We look at your website, your market, and how search platforms currently behave before suggesting anything.' },
+  { t: 'Analysis that fits your industry', d: 'A dental practice, a law firm, and a roofing company are researched differently by customers. Our work reflects that.' },
+  { t: 'Plans you can actually carry out', d: 'Specific, prioritized actions your team or website provider can act on, without an unnecessary rebuild.' },
+  { t: 'Reporting in plain language', d: 'We separate what we observed from what we recommend, and explain the reasoning behind each.' },
+  { t: 'Built for the long term', d: 'Durable fundamentals rather than short-term tricks, so your information stays accurate as platforms change.' },
 ];
 ---
 <Base description="Northstar Intelligence helps businesses strengthen their visibility and credibility across AI-powered and traditional search, including ChatGPT, Google AI Overviews, Perplexity, and Google Search.">
-  <!-- ───────────── HERO ───────────── -->
+  <!-- HERO -->
   <section class="hero on-dark" aria-labelledby="hero-title">
-    <Starfield count={170} seed={3} constellation />
+    <Sky density={1.1} />
+    <div class="nebula" aria-hidden="true"></div>
     <div class="hero-art" aria-hidden="true" data-parallax>
       <svg class="orbits" viewBox="0 0 600 600" focusable="false">
-        <g class="orbit-spin">
-          <ellipse cx="300" cy="300" rx="280" ry="110" transform="rotate(-18 300 300)" />
-          <circle cx="47" cy="372" r="3" class="sat" />
-        </g>
-        <ellipse cx="300" cy="300" rx="200" ry="200" class="faint" />
-        <ellipse cx="300" cy="300" rx="130" ry="52" transform="rotate(24 300 300)" />
-        <line x1="300" y1="20" x2="300" y2="580" class="axis" />
+        <g class="spin-slow"><ellipse cx="300" cy="300" rx="285" ry="112" transform="rotate(-18 300 300)" /><circle cx="35" cy="375" r="3.5" class="sat" /></g>
+        <circle cx="300" cy="300" r="210" class="dash" />
+        <g class="spin-rev"><ellipse cx="300" cy="300" rx="150" ry="58" transform="rotate(28 300 300)" /><circle cx="432" cy="370" r="2.5" class="sat" /></g>
       </svg>
-      <div class="star-glow"></div>
-      <StarMark size={240} class="hero-star" />
+      <div class="glow"></div>
+      <StarMark size={220} class="big-star" />
     </div>
-    <div class="container hero-inner">
-      <span class="eyebrow" data-reveal>AI Search Optimization</span>
-      <h1 id="hero-title" data-reveal style="--d:.08s">A Clearer Path Through the Digital Universe.</h1>
-      <p class="lead" data-reveal style="--d:.16s">Northstar Intelligence helps businesses strengthen their visibility and credibility across AI-powered and traditional search.</p>
-      <div class="btn-row" data-reveal style="--d:.24s">
-        <a class="btn btn-primary" href={url('contact')}>Request a Free AI Search Audit <Icon name="arrow" /></a>
-        <a class="btn btn-outline" href={url('services')}>Explore Our Services</a>
+
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="kicker" data-reveal><StarMark size={14} /> AI Search Optimization</p>
+        <RevealText as="h1" id="hero-title" text="A Clearer Path Through the Digital Universe." />
+        <p class="lead" data-reveal style="--d:.45s">Northstar Intelligence helps businesses strengthen their visibility and credibility across AI-powered and traditional search.</p>
+        <div class="btn-row" data-reveal style="--d:.55s">
+          <a class="btn btn-primary" href={url('contact')}>Request a Free AI Search Audit <Icon name="arrow" /></a>
+          <a class="btn btn-outline" href={url('services')}>Explore Our Services</a>
+        </div>
+      </div>
+      <div class="hero-console" data-reveal style="--d:.35s">
+        <HeroConsole />
       </div>
     </div>
-    <div class="container platforms" data-reveal style="--d:.32s">
-      <span class="mono">Helping businesses prepare for</span>
+
+    <div class="container platforms" data-reveal style="--d:.7s">
+      <span>Helping businesses prepare for</span>
       <ul>{surfaces.map((s) => <li>{s}</li>)}</ul>
     </div>
   </section>
 
-  <!-- ───────────── LANDSCAPE ───────────── -->
-  <section class="section on-cloud landscape" aria-labelledby="landscape-title">
-    <div class="container split">
-      <div class="copy">
-        <span class="eyebrow" data-reveal>The changing search landscape</span>
-        <h2 id="landscape-title" data-reveal>Customers are asking questions, not just typing keywords.</h2>
-        <p class="lead" data-reveal>People increasingly use AI-assisted tools alongside traditional search engines to discover businesses, research services, and compare providers. The way your business information is structured, represented, and discovered now shapes how you are described, sometimes before a customer ever visits your website.</p>
-        <ol class="insights">
-          {insights.map((i, n) => (
-            <li data-reveal style={`--d:${n * 0.08}s`}>
-              <span class="mono idx">0{n + 1}</span>
-              <div><h3>{i.t}</h3><p class="muted">{i.d}</p></div>
-            </li>
-          ))}
-        </ol>
+  <!-- CHANGING LANDSCAPE -->
+  <section class="section on-cloud" aria-labelledby="shift-title">
+    <div class="container">
+      <div class="intro-block">
+        <RevealText id="shift-title" text="The way customers find businesses is changing." />
+        <p class="lead" data-reveal>People increasingly use AI-assisted tools alongside traditional search engines to discover businesses, research services, and compare providers. Here is what that shift looks like.</p>
       </div>
-
-      <figure class="flow on-dark" data-reveal aria-labelledby="flow-cap">
-        <div class="q">
-          <span class="mono tag">A customer asks</span>
-          <p>“Who’s a well-reviewed family dentist near me that’s accepting new patients?”</p>
-        </div>
-        <svg class="fan" viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          {[50, 150, 250, 350].map((x) => <path d={`M200 0 C200 30 ${x} 26 ${x} 56`} />)}
-        </svg>
-        <ul class="nodes surfaces">{surfaces.map((s) => <li><span class="dot"></span>{s}</li>)}</ul>
-        <svg class="fan" viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          {[50, 150, 250, 350].map((x) => <path d={`M${x} 0 C${x} 30 200 26 200 56`} />)}
-        </svg>
-        <div class="hub"><StarMark size={22} /> <span>Information about your business</span></div>
-        <svg class="fan" viewBox="0 0 400 56" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          {[50, 150, 250, 350].map((x) => <path d={`M200 0 C200 30 ${x} 26 ${x} 56`} />)}
-        </svg>
-        <ul class="nodes sources">{sources.map((s) => <li>{s}</li>)}</ul>
-        <figcaption id="flow-cap">A simplified view: AI-assisted and traditional search experiences can draw on many sources of information about a business. No one controls how these platforms respond, but you can make sure the information they find is accurate, clear, and consistent.</figcaption>
-      </figure>
+      <SearchShift />
     </div>
   </section>
 
-  <!-- ───────────── WHAT WE DO ───────────── -->
+  <!-- SERVICES -->
   <section class="section on-white" aria-labelledby="services-title">
     <div class="container">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow" data-reveal>What we do</span>
-          <h2 id="services-title" data-reveal>Six disciplines. One clear picture of your digital presence.</h2>
-        </div>
-        <p class="lead" data-reveal>Our work connects the technical, editorial, and informational sides of search visibility, so improvements in one area support the others.</p>
+      <div class="intro-row">
+        <RevealText id="services-title" text="What we do" />
+        <p class="lead" data-reveal>Six connected areas of work. Improvements in one support the others, from the technical foundation of your website to how your business is described across the web.</p>
       </div>
       <ul class="matrix">
         {serviceSummaries.map((s, i) => (
-          <li data-reveal style={`--d:${(i % 3) * 0.07}s`}>
-            <a href={url(`services#${s.anchor}`)}>
-              <div class="cell-top"><span class="ic"><Icon name={s.icon} size={26} /></span><span class="mono num">0{i + 1}</span></div>
+          <li data-reveal style={`--d:${(i % 3) * 0.08}s`}>
+            <a href={url(`services#${s.anchor}`)} class="spot">
+              <div class="art-tile"><ServiceArt kind={s.icon as any} /></div>
               <h3>{s.title}</h3>
-              <p class="muted">{s.text}</p>
+              <p>{s.text}</p>
               <span class="more">Learn more <Icon name="arrow" size={16} /></span>
             </a>
           </li>
@@ -120,74 +91,61 @@ const reasons = [
     </div>
   </section>
 
-  <!-- ───────────── PROCESS ───────────── -->
+  <!-- PROCESS -->
   <section class="section on-dark process" aria-labelledby="process-title">
     <div class="container">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow" data-reveal>Our process</span>
-          <h2 id="process-title" data-reveal>A measured approach, from baseline to review.</h2>
-        </div>
-        <p class="lead" data-reveal>Every engagement begins by understanding where you stand today, so that every change can be evaluated against something real.</p>
+      <div class="intro-row">
+        <RevealText id="process-title" text="How an engagement works" />
+        <p class="lead" data-reveal>Every engagement starts by establishing where you stand today, so each change can be evaluated against something real.</p>
       </div>
-      <ol class="timeline" data-reveal>
+      <div class="tl-wrap" data-timeline>
+      <span class="rail" aria-hidden="true"><span class="fill"></span></span>
+      <ol class="timeline">
         {processSummary.map((p, i) => (
           <li style={`--i:${i}`}>
             <span class="node" aria-hidden="true"><StarMark size={22} /></span>
-            <span class="mono step">Step 0{i + 1}</span>
             <h3>{p.title}</h3>
             <p>{p.text}</p>
           </li>
         ))}
       </ol>
+      </div>
       <a class="text-link" href={url('process')}>See the full client process <Icon name="arrow" /></a>
     </div>
   </section>
 
-  <!-- ───────────── INDUSTRIES ───────────── -->
+  <!-- INDUSTRIES -->
   <section class="section on-deep industries" aria-labelledby="industries-title">
-    <Starfield count={60} seed={21} constellation />
+    <Sky density={0.6} parallax={0.5} />
     <div class="container rel">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow" data-reveal>Industries we serve</span>
-          <h2 id="industries-title" data-reveal>Built for independent businesses of every kind.</h2>
-        </div>
-        <p class="lead" data-reveal>The fundamentals of being clearly understood apply across sectors. We tailor the analysis to how customers in your industry actually search and decide.</p>
+      <div class="intro-row">
+        <RevealText id="industries-title" text="Who we work with" />
+        <p class="lead" data-reveal>Independent businesses across many industries. We tailor the analysis to how customers in your field actually search and decide. <span class="hint-desktop">Hover a star to see examples.</span><span class="hint-touch">Swipe to see more.</span></p>
       </div>
-      <ul class="ind-grid">
-        {industryCategories.map((c, i) => (
-          <li data-reveal style={`--d:${(i % 4) * 0.06}s`} class:list={{ other: i === industryCategories.length - 1 }}>
-            <Icon name={c.icon} size={28} />
-            <h3>{c.name}</h3>
-            <p>{c.examples}</p>
-          </li>
-        ))}
-      </ul>
+      <IndustryMap />
       <a class="text-link" href={url('industries')}>Explore industries <Icon name="arrow" /></a>
     </div>
   </section>
 
-  <!-- ───────────── WHY ───────────── -->
+  <!-- WHY -->
   <section class="section on-cloud" aria-labelledby="why-title">
     <div class="container why">
       <div class="why-intro">
-        <span class="eyebrow" data-reveal>Why Northstar Intelligence</span>
-        <h2 id="why-title" data-reveal>Confidence that comes from evidence, not promises.</h2>
+        <RevealText id="why-title" text="Why Northstar Intelligence" />
         <p class="lead" data-reveal>We approach search visibility the way a strategy consultancy approaches any business problem: observe carefully, prioritize honestly, and explain clearly.</p>
         <aside class="honest" data-reveal>
-          <h3><Icon name="authority" size={20} /> What we won’t promise</h3>
+          <p class="h"><Icon name="authority" size={20} /> What we won’t promise</p>
           <p>No one can guarantee rankings or placement in AI-generated answers, and we don’t. We focus on what can be improved: the accuracy, clarity, and structure of your business information.</p>
         </aside>
       </div>
-      <ol class="reasons">
+      <ul class="reasons">
         {reasons.map((r, i) => (
           <li data-reveal style={`--d:${i * 0.06}s`}>
-            <span class="mono idx">0{i + 1}</span>
-            <div><h3>{r.t}</h3><p class="muted">{r.d}</p></div>
+            <span class="tick" aria-hidden="true"><Icon name="check" size={16} /></span>
+            <div><h3>{r.t}</h3><p>{r.d}</p></div>
           </li>
         ))}
-      </ol>
+      </ul>
     </div>
   </section>
 
@@ -195,137 +153,131 @@ const reasons = [
 </Base>
 
 <script>
-  // Limited, tasteful parallax on the hero star (disabled for reduced motion).
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Limited parallax on the hero star.
   const art = document.querySelector<HTMLElement>('[data-parallax]');
-  if (art && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    let ticking = false;
-    window.addEventListener('scroll', () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        const y = Math.min(window.scrollY, 900);
-        art.style.transform = `translate3d(0, ${y * 0.18}px, 0)`;
-        ticking = false;
-      });
-    }, { passive: true });
-  }
+  // Process timeline: the rail fills as the section scrolls through the viewport.
+  const tl = document.querySelector<HTMLElement>('[data-timeline]');
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const y = Math.min(window.scrollY, 1000);
+    if (art) art.style.transform = `translate3d(0, ${y * 0.16}px, 0)`;
+    if (tl) {
+      const r = tl.getBoundingClientRect();
+      const p = Math.max(0, Math.min(1, (innerHeight * 0.8 - r.top) / (r.height + innerHeight * 0.2)));
+      tl.style.setProperty('--p', p.toFixed(3));
+      tl.querySelectorAll('li').forEach((li, i, all) => li.classList.toggle('lit', p >= (i + 0.35) / all.length));
+    }
+  };
+  if (!reduce) {
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+  } else if (tl) { tl.style.setProperty('--p', '1'); tl.querySelectorAll('li').forEach((li) => li.classList.add('lit')); }
 </script>
 
 <style>
   /* HERO */
-  .hero { position: relative; overflow: hidden; isolation: isolate; min-height: min(92vh, 860px); display: flex; flex-direction: column; justify-content: center; padding-block: clamp(5rem, 12vh, 8rem) 2.5rem; }
-  .hero::after { content: ''; position: absolute; inset: auto 0 0 0; height: 40%; background: linear-gradient(180deg, transparent, rgba(16, 36, 61, .55)); z-index: -1; }
-  .hero-inner { position: relative; z-index: 2; }
-  .hero h1 { max-width: 13ch; margin-bottom: 1.6rem; }
-  .hero .lead { max-width: 34rem; margin-bottom: 2.4rem; }
-  .hero-art { position: absolute; z-index: 0; right: max(-4vw, calc((100vw - var(--max)) / 2 - 140px)); top: 50%; width: min(56vw, 640px); aspect-ratio: 1; margin-top: calc(min(56vw, 640px) / -2); will-change: transform; }
-  .orbits { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--silver); stroke-opacity: .2; stroke-width: 1; overflow: visible; }
-  .orbits .faint { stroke-opacity: .08; stroke-dasharray: 2 6; }
-  .orbits .axis { stroke-opacity: .07; }
+  .hero { position: relative; overflow: hidden; isolation: isolate; min-height: min(100svh, 900px); display: flex; flex-direction: column; justify-content: center; padding-block: clamp(4.5rem, 10vh, 7rem) 2.25rem; }
+  .nebula { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(900px 520px at 78% 38%, rgba(16, 36, 61, .95), transparent 70%),
+      radial-gradient(600px 300px at 85% 30%, rgba(140, 203, 255, .10), transparent 70%),
+      linear-gradient(180deg, transparent 60%, rgba(16, 36, 61, .7)); }
+  .hero-art { position: absolute; z-index: 0; right: max(-8vw, calc((100vw - var(--max)) / 2 - 220px)); top: 50%; width: min(60vw, 700px); aspect-ratio: 1; margin-top: calc(min(60vw, 700px) / -2); will-change: transform; opacity: .85; }
+  .orbits { position: absolute; inset: 0; fill: none; stroke: var(--silver); stroke-opacity: .16; stroke-width: 1; overflow: visible; }
+  .orbits .dash { stroke-opacity: .08; stroke-dasharray: 2 7; }
   .orbits .sat { fill: var(--ice); stroke: none; }
-  .orbit-spin { transform-origin: 300px 300px; animation: spin 140s linear infinite; }
+  .spin-slow { transform-origin: 300px 300px; animation: spin 160s linear infinite; }
+  .spin-rev { transform-origin: 300px 300px; animation: spin 110s linear infinite reverse; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .star-glow { position: absolute; inset: 30%; border-radius: 50%; background: radial-gradient(closest-side, rgba(140, 203, 255, .22), transparent); }
-  .hero-art :global(.hero-star) { position: absolute; left: 50%; top: 50%; width: 38%; height: 38%; transform: translate(-50%, -50%); filter: drop-shadow(0 0 30px rgba(140, 203, 255, .28)); }
-  .platforms { position: relative; z-index: 2; margin-top: clamp(3.5rem, 9vh, 6rem); padding-top: 1.6rem; border-top: 1px solid var(--line-dark); display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 2.4rem; }
-  .platforms > span { font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; color: var(--slate-text); color: var(--silver); opacity: .75; }
-  .platforms ul { display: flex; flex-wrap: wrap; gap: .6rem 2.2rem; list-style: none; margin: 0; padding: 0; }
-  .platforms li { font: 600 1rem var(--font-head); color: var(--cloud); letter-spacing: -0.005em; }
-  @media (max-width: 860px) {
-    .hero { min-height: auto; padding-top: 4.5rem; }
-    .hero-art { width: 110vw; right: -55vw; top: 8%; margin-top: 0; opacity: .3; }
+  .glow { position: absolute; inset: 28%; border-radius: 50%; background: radial-gradient(closest-side, rgba(140, 203, 255, .2), transparent); }
+  .hero-art :global(.big-star) { position: absolute; left: 50%; top: 50%; width: 30%; height: 30%; transform: translate(-50%, -50%); opacity: .55; filter: drop-shadow(0 0 30px rgba(140, 203, 255, .35)); }
+  .hero-grid { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  .kicker { display: inline-flex; align-items: center; gap: .6rem; font: 500 .78rem var(--font-display); letter-spacing: .18em; text-transform: uppercase; color: var(--ice); margin-bottom: 1.6rem; padding: .45rem .8rem .45rem .6rem; border: 1px solid rgba(140, 203, 255, .25); border-radius: 999px; background: rgba(140, 203, 255, .05); }
+  .hero h1 { font-size: clamp(2.6rem, 5.6vw, 4.6rem); max-width: 13ch; margin-bottom: 1.5rem; }
+  .hero .lead { max-width: 33rem; margin-bottom: 2.3rem; }
+  .hero-console { display: flex; justify-content: flex-end; }
+  .platforms { position: relative; z-index: 2; margin-top: clamp(3rem, 8vh, 5rem); padding-top: 1.5rem; border-top: 1px solid var(--line-dark); display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 2.4rem; }
+  .platforms > span { font: 500 .72rem var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--silver); opacity: .75; }
+  .platforms ul { display: flex; flex-wrap: wrap; gap: .5rem 2rem; list-style: none; margin: 0; padding: 0; }
+  .platforms li { font: 600 1rem var(--font-head); color: var(--cloud); }
+  @media (max-width: 960px) {
+    .hero { min-height: auto; padding-top: 3.5rem; }
+    .hero-grid { grid-template-columns: minmax(0, 1fr); }
+    .hero-console { justify-content: stretch; }
+    .hero-console :global(.console) { max-width: none; }
+    .hero-art { width: 120vw; right: -60vw; top: 2%; margin-top: 0; opacity: .3; }
   }
-  @media (prefers-reduced-motion: reduce) { .orbit-spin { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .spin-slow, .spin-rev { animation: none; } }
 
-  /* LANDSCAPE */
-  .split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(3rem, 6vw, 6rem); align-items: start; }
-  .insights { list-style: none; padding: 0; margin: 2.5rem 0 0; border-top: 1px solid var(--line-light); }
-  .insights li, .reasons li { display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; padding: 1.5rem 0; border-bottom: 1px solid var(--line-light); }
-  .idx { font-size: .8rem; color: var(--slate-text); padding-top: .2rem; letter-spacing: .08em; }
-  .insights h3, .reasons h3 { margin-bottom: .35rem; font-size: 1.12rem; }
-  .flow { margin: 0; padding: clamp(1.5rem, 3vw, 2.25rem); background: var(--navy); position: sticky; top: calc(var(--header-h) + 2rem); border: 1px solid var(--deep); box-shadow: 0 40px 80px -40px rgba(7, 20, 38, .55); }
-  .q { border: 1px solid var(--line-dark-strong); padding: 1rem 1.2rem; background: var(--deep); }
-  .tag { display: block; font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: var(--ice); margin-bottom: .45rem; }
-  .q p { color: var(--cloud); font: 500 1.02rem/1.5 var(--font-head); margin: 0; }
-  .fan { width: 100%; height: 44px; display: block; fill: none; stroke: var(--silver); stroke-opacity: .35; stroke-width: 1; }
-  .fan path { vector-effect: non-scaling-stroke; stroke-dasharray: 3 5; animation: flow 2.8s linear infinite; }
-  @keyframes flow { to { stroke-dashoffset: -16; } }
-  @media (prefers-reduced-motion: reduce) { .fan path { animation: none; } }
-  .nodes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
-  .nodes li { text-align: center; font-size: .8rem; line-height: 1.3; padding: .7rem .35rem; border: 1px solid var(--line-dark-strong); color: var(--cloud); display: grid; justify-items: center; gap: .45rem; align-content: start; }
-  .surfaces li { font-weight: 600; background: rgba(140, 203, 255, .05); }
-  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ice); box-shadow: 0 0 10px rgba(140, 203, 255, .7); }
-  .sources li { color: var(--silver); border-style: dashed; }
-  .hub { display: flex; align-items: center; justify-content: center; gap: .6rem; padding: .75rem 1rem; border: 1px solid rgba(140, 203, 255, .45); color: var(--cloud); font: 600 .9rem var(--font-head); background: linear-gradient(180deg, rgba(140, 203, 255, .08), transparent); }
-  .flow figcaption { margin-top: 1.5rem; padding-top: 1.2rem; border-top: 1px solid var(--line-dark); font-size: .84rem; line-height: 1.6; color: var(--silver); }
-  @media (max-width: 960px) { .split { grid-template-columns: 1fr; } .flow { position: relative; top: 0; } }
-  @media (max-width: 480px) { .nodes li { font-size: .7rem; padding: .55rem .2rem; } .q p { font-size: .95rem; } }
+  /* Shared intro patterns */
+  .intro-block { max-width: 46rem; margin-bottom: clamp(2.5rem, 6vw, 4.5rem); }
+  .intro-block :global(h2) { margin-bottom: 1rem; }
+  .intro-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem 4rem; align-items: end; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+  .intro-row :global(h2) { margin: 0; }
+  .intro-row .lead { margin: 0; }
+  @media (max-width: 860px) { .intro-row { grid-template-columns: minmax(0, 1fr); } }
 
-  /* MATRIX */
-  .matrix { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line-light); border-left: 1px solid var(--line-light); }
-  .matrix li { border-right: 1px solid var(--line-light); border-bottom: 1px solid var(--line-light); }
-  .matrix a { position: relative; display: flex; flex-direction: column; height: 100%; padding: clamp(1.6rem, 3vw, 2.4rem); text-decoration: none; color: inherit; transition: background .35s var(--ease); }
-  .matrix a::before { content: ''; position: absolute; left: -1px; right: -1px; top: -1px; height: 2px; background: var(--navy); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease); }
-  .matrix a:hover { background: var(--cloud); }
-  .matrix a:hover::before, .matrix a:focus-visible::before { transform: scaleX(1); }
-  .cell-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2.2rem; }
-  .ic { width: 52px; height: 52px; display: grid; place-items: center; border: 1px solid var(--line-light-strong); color: var(--navy); }
-  .num { font-size: .78rem; color: var(--slate-text); letter-spacing: .1em; }
-  .matrix h3 { margin-bottom: .6rem; }
-  .matrix p { font-size: .97rem; margin-bottom: 1.6rem; }
-  .more { margin-top: auto; display: inline-flex; align-items: center; gap: .4rem; font-size: .88rem; font-weight: 600; color: var(--navy); }
+  /* SERVICES */
+  .matrix { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line-light); border: 1px solid var(--line-light); }
+  .matrix li { background: var(--white); }
+  .matrix a { --spot: rgba(16, 36, 61, .05); display: flex; flex-direction: column; height: 100%; padding: clamp(1.25rem, 2.5vw, 1.75rem); text-decoration: none; color: inherit; transition: background .35s var(--ease); }
+  .art-tile { position: relative; display: grid; place-items: center; height: 150px; margin-bottom: 1.6rem; border-radius: 4px; overflow: hidden; color: var(--silver);
+    background: radial-gradient(240px 120px at 70% 0%, rgba(140, 203, 255, .16), transparent 70%), var(--navy); transition: transform .5s var(--ease); }
+  .art-tile::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(rgba(199, 209, 220, .18) 1px, transparent 1px); background-size: 16px 16px; mask-image: linear-gradient(180deg, #000, transparent); -webkit-mask-image: linear-gradient(180deg, #000, transparent); }
+  .art-tile :global(.art) { position: relative; color: var(--silver); }
+  .matrix h3 { margin-bottom: .55rem; }
+  .matrix p { font-size: .97rem; color: var(--slate-text); margin-bottom: 1.4rem; }
+  .more { margin-top: auto; display: inline-flex; align-items: center; gap: .4rem; font-size: .9rem; font-weight: 600; color: var(--navy); }
   .more :global(.icon) { transition: transform .25s var(--ease); }
-  .matrix a:hover .more :global(.icon) { transform: translateX(4px); }
+  @media (hover: hover) {
+    .matrix a:hover .art-tile { transform: translateY(-3px); }
+    .matrix a:hover .more :global(.icon) { transform: translateX(4px); }
+  }
   @media (max-width: 960px) { .matrix { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 600px) { .matrix { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .matrix { grid-template-columns: minmax(0, 1fr); } .art-tile { height: 130px; } }
 
-  /* PROCESS TIMELINE */
-  .timeline { list-style: none; margin: 0 0 3rem; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; position: relative; }
-  .timeline::before { content: ''; position: absolute; left: 0; right: 0; top: 18px; height: 1px; background: linear-gradient(90deg, var(--ice), rgba(199, 209, 220, .25)); transform-origin: left; }
-  .node { width: 38px; height: 38px; display: grid; place-items: center; background: var(--navy); border: 1px solid var(--line-dark-strong); position: relative; margin-bottom: 1.6rem; }
-  .step { display: block; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--ice); margin-bottom: .6rem; }
+  /* PROCESS */
+  .tl-wrap { position: relative; margin-bottom: 3rem; --p: 0; }
+  .timeline { list-style: none; margin: 0; padding: 0; position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; }
+  .rail { position: absolute; left: 19px; right: 0; top: 19px; height: 1px; background: rgba(199, 209, 220, .18); }
+  .fill { position: absolute; inset: 0; background: linear-gradient(90deg, var(--ice), #C9E6FF); transform-origin: left; transform: scaleX(var(--p)); box-shadow: 0 0 12px rgba(140, 203, 255, .6); }
+  .timeline li { position: relative; }
+  .node { position: relative; z-index: 1; width: 40px; height: 40px; display: grid; place-items: center; background: var(--navy); border: 1px solid rgba(199, 209, 220, .3); border-radius: 50%; margin-bottom: 1.6rem; transition: border-color .5s, box-shadow .5s, background .5s; }
+  .node :global(.star-mark) { opacity: .45; transition: opacity .5s, transform .6s var(--ease); }
+  .lit .node { border-color: var(--ice); box-shadow: 0 0 0 6px rgba(140, 203, 255, .08), 0 0 24px rgba(140, 203, 255, .35); background: var(--deep); }
+  .lit .node :global(.star-mark) { opacity: 1; transform: rotate(45deg); }
   .timeline h3 { font-size: 1.5rem; margin-bottom: .5rem; }
   .timeline p { font-size: .97rem; margin: 0; }
-  @media (prefers-reduced-motion: no-preference) {
-    .js .timeline::before { transform: scaleX(0); transition: transform 1.6s var(--ease) .2s; }
-    .js .timeline.is-in::before { transform: scaleX(1); }
-    .js .timeline li { opacity: 0; transform: translateY(14px); transition: opacity .8s var(--ease), transform .8s var(--ease); transition-delay: calc(.25s + var(--i) * .18s); }
-    .js .timeline.is-in li { opacity: 1; transform: none; }
-  }
   @media (max-width: 860px) {
-    .timeline { grid-template-columns: 1fr; gap: 0; }
-    .timeline::before { left: 18px; right: auto; top: 0; bottom: 0; width: 1px; height: auto; background: linear-gradient(180deg, var(--ice), rgba(199, 209, 220, .2)); transform-origin: top; }
-    .js .timeline::before { transform: scaleY(0); }
-    .js .timeline.is-in::before { transform: scaleY(1); }
-    .timeline li { display: grid; grid-template-columns: 38px 1fr; column-gap: 1.25rem; padding-bottom: 2rem; }
-    .node { grid-row: span 3; margin: 0; }
+    .timeline { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .rail { left: 19px; right: auto; top: 0; bottom: 0; width: 1px; height: auto; }
+    .fill { transform-origin: top; transform: scaleY(var(--p)); background: linear-gradient(180deg, var(--ice), #C9E6FF); }
+    .timeline li { display: grid; grid-template-columns: 40px 1fr; column-gap: 1.25rem; padding-bottom: 2.4rem; }
+    .node { grid-row: span 2; margin: 0; }
   }
 
   /* INDUSTRIES */
   .industries { overflow: hidden; isolation: isolate; }
-  .industries :global(.starfield) { opacity: .7; z-index: -1; }
+  .industries :global(.sky) { z-index: -1; }
   .rel { position: relative; }
-  .ind-grid { list-style: none; margin: 0 0 3rem; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line-dark); }
-  .ind-grid li { padding: 2rem 1.6rem; border-bottom: 1px solid var(--line-dark); border-left: 1px solid var(--line-dark); color: var(--silver); }
-  .ind-grid li:nth-child(4n + 1) { padding-left: 0; border-left: 0; }
-  .ind-grid :global(.icon) { color: var(--ice); margin-bottom: 1.4rem; }
-  .ind-grid h3 { font-size: 1.1rem; margin-bottom: .4rem; }
-  .ind-grid p { font-size: .9rem; margin: 0; line-height: 1.55; }
-  .ind-grid .other h3 { color: var(--ice); }
-  @media (max-width: 960px) {
-    .ind-grid { grid-template-columns: 1fr 1fr; }
-    .ind-grid li:nth-child(n) { padding: 1.6rem 1.2rem; border-left: 1px solid var(--line-dark); }
-    .ind-grid li:nth-child(2n + 1) { padding-left: 0; border-left: 0; }
-  }
+  .hint-touch { display: none; }
+  @media (max-width: 900px), (hover: none) { .hint-desktop { display: none; } .hint-touch { display: inline; } }
 
   /* WHY */
   .why { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(3rem, 7vw, 7rem); align-items: start; }
   .why-intro { position: sticky; top: calc(var(--header-h) + 2.5rem); }
-  .reasons { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-light); }
-  .reasons li { padding: 1.9rem 0; }
-  .reasons h3 { font-size: 1.25rem; }
-  .honest { margin-top: 2.5rem; padding: 1.5rem 1.6rem; border-left: 2px solid var(--navy); background: var(--white); }
-  .honest h3 { display: flex; align-items: center; gap: .55rem; font-size: 1rem; margin-bottom: .5rem; }
-  .honest p { font-size: .95rem; color: var(--slate-text); }
-  @media (max-width: 960px) { .why { grid-template-columns: 1fr; } .why-intro { position: static; } }
+  .why-intro :global(h2) { margin-bottom: 1rem; }
+  .reasons { list-style: none; margin: 0; padding: 0; }
+  .reasons li { display: grid; grid-template-columns: 34px 1fr; gap: 1.1rem; padding: 1.7rem 0; border-bottom: 1px solid var(--line-light); }
+  .reasons li:first-child { padding-top: .4rem; }
+  .tick { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--navy); color: var(--ice); }
+  .reasons h3 { font-size: 1.22rem; margin-bottom: .3rem; }
+  .reasons p { color: var(--slate-text); margin: 0; }
+  .honest { margin-top: 2.2rem; padding: 1.4rem 1.5rem; border-radius: 6px; background: var(--navy); color: var(--silver); }
+  .honest .h { display: flex; align-items: center; gap: .55rem; font: 700 1rem var(--font-head); color: var(--cloud); margin-bottom: .5rem; }
+  .honest .h :global(.icon) { color: var(--ice); }
+  .honest p:last-child { font-size: .95rem; }
+  @media (max-width: 960px) { .why { grid-template-columns: minmax(0, 1fr); } .why-intro { position: static; } }
 </style>

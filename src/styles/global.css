@@ -32,7 +32,7 @@
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 1.5rem); }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body {
-  margin: 0; background: var(--cloud); color: var(--deep);
+  margin: 0; -webkit-tap-highlight-color: transparent; background: var(--cloud); color: var(--deep);
   font: 400 1.0625rem/1.7 var(--font-body);
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
@@ -47,7 +47,10 @@ h3 { font-size: 1.22rem; letter-spacing: -0.012em; line-height: 1.3; }
 p { margin: 0 0 1.1em; }
 p:last-child { margin-bottom: 0; }
 
-.container { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
+.container {
+  width: min(100% - 2 * max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right)), var(--max));
+  margin-inline: auto;
+}
 .section { padding-block: clamp(4.5rem, 10vw, 8rem); position: relative; }
 .section-tight { padding-block: clamp(3rem, 7vw, 5rem); }
 
@@ -79,7 +82,7 @@ p:last-child { margin-bottom: 0; }
 .section-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem 4rem; align-items: end; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
 .section-head h2 { margin: 0; }
 .section-head .lead { margin: 0; }
-@media (max-width: 860px) { .section-head { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .section-head { grid-template-columns: minmax(0, 1fr); } }
 
 /* Buttons */
 .btn {
@@ -131,3 +134,22 @@ p:last-child { margin-bottom: 0; }
 }
 
 ::selection { background: var(--ice); color: var(--navy); }
+
+/* Word-by-word headline reveal (RevealText) */
+.split .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .1em; margin-bottom: -.1em; }
+.split .w > span { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .js .split .w > span { transform: translateY(108%); transition: transform 1.05s cubic-bezier(.16, 1, .3, 1); transition-delay: calc(var(--d0, 0s) + var(--i) * .055s); }
+  .js .split.is-in .w > span { transform: none; }
+}
+
+/* Pointer spotlight for interactive panels (desktop only) */
+@media (hover: hover) {
+  .spot { position: relative; }
+  .spot::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s;
+    background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), var(--spot, rgba(140, 203, 255, .12)), transparent 65%);
+  }
+  .spot:hover::after { opacity: 1; }
+}
+button, a { touch-action: manipulation; }

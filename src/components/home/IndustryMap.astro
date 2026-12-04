@@ -1,0 +1,73 @@
+---
+import Icon from '../Icon.astro';
+import { industryCategories } from '../../data/industries';
+import { url } from '../../lib/url';
+// Desktop: an interactive constellation; each star is an industry.
+// Mobile: the same list becomes a swipeable row of cards.
+const pos = [
+  [10, 30], [27, 62], [40, 22], [55, 58], [66, 18], [78, 52], [90, 26], [88, 80],
+];
+const links = [[0, 1], [1, 3], [0, 2], [2, 4], [3, 5], [4, 6], [5, 6], [5, 7], [2, 3]];
+---
+<div class="imap" data-reveal>
+  <svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    {links.map(([a, b], i) => (
+      <line x1={pos[a][0]} y1={pos[a][1]} x2={pos[b][0]} y2={pos[b][1]} style={`--i:${i}`} />
+    ))}
+  </svg>
+  <ul class="nodes">
+    {industryCategories.map((c, i) => (
+      <li style={`--x:${pos[i][0]}%; --y:${pos[i][1]}%; --i:${i}`} class:list={{ low: pos[i][1] > 60 }}>
+        <a href={url('industries')} class="node">
+          <span class="star" aria-hidden="true"></span>
+          <span class="card">
+            <Icon name={c.icon} size={24} />
+            <strong>{c.name}</strong>
+            <span class="ex">{c.examples}</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .imap { position: relative; height: 520px; margin-bottom: 2.5rem; }
+  .lines { position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--silver); stroke-opacity: .28; stroke-width: 1; }
+  .lines line { vector-effect: non-scaling-stroke; }
+  .nodes { list-style: none; margin: 0; padding: 0; }
+  .nodes li { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); }
+  .node { position: relative; display: grid; justify-items: center; gap: .7rem; text-decoration: none; color: var(--cloud); outline-offset: 6px; }
+  .star { width: 12px; height: 12px; background: var(--cloud); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); transform: scale(1.4); filter: drop-shadow(0 0 6px rgba(140, 203, 255, .9)); transition: transform .4s var(--ease); }
+  .node::before { content: ''; position: absolute; top: -9px; left: 50%; width: 30px; height: 30px; margin-left: -15px; border-radius: 50%; border: 1px solid rgba(140, 203, 255, .45); opacity: 0; transform: scale(.4); transition: opacity .4s, transform .5s var(--ease); }
+  .card { display: grid; justify-items: center; text-align: center; gap: .2rem; width: 190px; }
+  .card :global(.icon) { display: none; }
+  .card strong { font: 600 .98rem/1.25 var(--font-head); }
+  .ex { font-size: .8rem; line-height: 1.45; color: var(--silver); opacity: 0; max-height: 0; overflow: hidden; transition: opacity .35s, max-height .45s var(--ease); }
+  .node:hover .star, .node:focus-visible .star { transform: scale(2); }
+  .node:hover::before, .node:focus-visible::before { opacity: 1; transform: scale(1); }
+  .node:hover .ex, .node:focus-visible .ex { opacity: 1; max-height: 4em; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .lines line { opacity: 0; transition: opacity 1.2s var(--ease); transition-delay: calc(.4s + var(--i) * .12s); }
+    :global(.js) .imap.is-in .lines line { opacity: 1; }
+    :global(.js) .nodes li { opacity: 0; transition: opacity .8s var(--ease); transition-delay: calc(var(--i) * .1s); }
+    :global(.js) .imap.is-in .nodes li { opacity: 1; }
+    .star { animation: glint 4s ease-in-out infinite; animation-delay: calc(var(--i) * -.6s); }
+    @keyframes glint { 50% { filter: drop-shadow(0 0 2px rgba(140, 203, 255, .4)); } }
+  }
+
+  /* Touch / narrow: swipeable cards */
+  @media (max-width: 900px), (hover: none) {
+    .imap { height: auto; margin-inline: calc(-1 * max(var(--gutter), env(safe-area-inset-left))); }
+    .lines { display: none; }
+    .nodes { display: flex; gap: .75rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: .25rem max(var(--gutter), env(safe-area-inset-left)) 1.25rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .nodes::-webkit-scrollbar { display: none; }
+    .nodes li { position: static; transform: none; flex: 0 0 min(70vw, 260px); scroll-snap-align: start; scroll-margin-left: max(var(--gutter), env(safe-area-inset-left)); }
+    .node { height: 100%; justify-items: start; padding: 1.4rem; border: 1px solid var(--line-dark-strong); border-radius: 6px; background: linear-gradient(180deg, rgba(140, 203, 255, .07), rgba(7, 20, 38, .3)); }
+    .node::before, .star { display: none; }
+    .card { justify-items: start; text-align: left; width: auto; gap: .45rem; }
+    .card :global(.icon) { display: block; color: var(--ice); margin-bottom: .6rem; }
+    .ex { opacity: 1; max-height: none; }
+  }
+</style>

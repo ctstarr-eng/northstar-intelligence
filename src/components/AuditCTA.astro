@@ -1,7 +1,8 @@
 ---
 import Icon from './Icon.astro';
 import StarMark from './StarMark.astro';
-import Starfield from './Starfield.astro';
+import Sky from './Sky.astro';
+import RevealText from './RevealText.astro';
 import { url } from '../lib/url';
 interface Props { title?: string; text?: string; button?: string; }
 const {
@@ -11,7 +12,7 @@ const {
 } = Astro.props;
 ---
 <section class="audit-cta on-dark" aria-labelledby="audit-cta-title">
-  <Starfield count={70} seed={42} />
+  <Sky density={0.7} parallax={0.4} />
   <div class="glow" aria-hidden="true"></div>
   <svg class="horizon" viewBox="0 0 1600 400" preserveAspectRatio="none" aria-hidden="true" focusable="false">
     <defs>
@@ -21,12 +22,12 @@ const {
         <stop offset="1" stop-color="#8CCBFF" stop-opacity="0" />
       </linearGradient>
     </defs>
-    <path d="M0 400 Q800 120 1600 400" fill="none" stroke="url(#hz)" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+    <path class="arc" d="M0 400 Q800 120 1600 400" fill="none" stroke="url(#hz)" stroke-width="1.5" vector-effect="non-scaling-stroke" pathLength="1" />
     <path d="M0 400 Q800 160 1600 400" fill="none" stroke="#C7D1DC" stroke-opacity=".12" stroke-width="1" vector-effect="non-scaling-stroke" />
   </svg>
   <div class="container inner" data-reveal>
     <StarMark size={56} class="mark" />
-    <h2 id="audit-cta-title">{title}</h2>
+    <RevealText id="audit-cta-title" text={title} />
     <p class="lead">{text}</p>
     <div class="btn-row">
       <a class="btn btn-primary" href={url('contact')}>{button} <Icon name="arrow" /></a>
@@ -39,8 +40,16 @@ const {
   .glow { position: absolute; left: 50%; bottom: -40%; width: 120%; height: 80%; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(16, 36, 61, .95), transparent); z-index: -1; }
   .horizon { position: absolute; left: 0; bottom: 0; width: 100%; height: 45%; }
   .inner { position: relative; display: grid; justify-items: center; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .arc { stroke-dasharray: 1; stroke-dashoffset: 1; animation: none; }
+    .audit-cta:has(.is-in) .arc { animation: draw 2.4s cubic-bezier(.65, 0, .35, 1) forwards; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    .inner :global(.mark) { animation: rise 1.4s var(--ease) both paused; }
+    .inner:global(.is-in) :global(.mark) { animation-play-state: running; }
+    @keyframes rise { from { opacity: 0; transform: translateY(24px) scale(.7); } }
+  }
   .inner :global(.mark) { margin-bottom: 1.8rem; filter: drop-shadow(0 0 18px rgba(140, 203, 255, .3)); }
-  h2 { max-width: 20ch; margin-bottom: .9rem; }
+  .inner :global(h2) { max-width: 20ch; margin-bottom: .9rem; }
   .lead { margin: 0 auto 2.2rem; max-width: 36rem; }
   .note { margin-top: 1.1rem; font: .82rem var(--font-display); letter-spacing: .04em; color: var(--silver); opacity: .8; }
 </style>

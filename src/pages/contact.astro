@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import Starfield from '../components/Starfield.astro';
+import Sky from '../components/Sky.astro';
+import RevealText from '../components/RevealText.astro';
 import StarMark from '../components/StarMark.astro';
 import { site } from '../site.config';
 import { formIndustries } from '../data/industries';
@@ -16,10 +17,10 @@ const includes = [
 ---
 <Base title="Request a Free AI Search Audit" description="Request a complimentary initial AI Search Audit from Northstar Intelligence. Share your website and we’ll identify potential opportunities to strengthen your visibility across AI-powered and traditional search.">
   <section class="intro on-dark">
-    <Starfield count={90} seed={61} />
+    <Sky density={0.8} />
     <div class="container intro-inner">
       <span class="eyebrow">Free AI Search Audit</span>
-      <h1>Request your complimentary initial assessment.</h1>
+      <RevealText as="h1" text="Request your complimentary initial assessment." />
       <p class="lead">Tell us about your business and share your website. We’ll review it manually and identify potential opportunities to strengthen your visibility across AI-powered and traditional search.</p>
     </div>
   </section>
@@ -28,7 +29,7 @@ const includes = [
     <div class="container grid">
       <!-- Form -->
       <div class="form-col">
-        <div class="form-card" id="audit-form-card">
+        <div class="form-card" id="audit-form-card" data-reveal>
           <form id="audit-form" class="audit-form" novalidate data-endpoint={site.form.endpoint} data-fallback-email={email} aria-describedby="form-intro">
             <div class="form-head">
               <h2>Your business</h2>
@@ -326,7 +327,7 @@ const includes = [
 <style>
   .intro { position: relative; overflow: hidden; padding-block: clamp(4rem, 9vw, 6.5rem) clamp(7rem, 12vw, 9rem); }
   .intro-inner { position: relative; }
-  .intro h1 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); max-width: 18ch; }
+  .intro :global(h1) { font-size: clamp(2.2rem, 4.6vw, 3.6rem); max-width: 18ch; }
   .body { padding-top: 0; }
   .grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; margin-top: clamp(-6rem, -9vw, -4.5rem); position: relative; }
   .form-card { background: var(--white); border: 1px solid var(--line-light); box-shadow: 0 40px 80px -50px rgba(7, 20, 38, .45); border-top: 3px solid var(--ice); }
@@ -376,7 +377,7 @@ const includes = [
   .success :global(.star-mark) { margin-bottom: 1rem; }
   .success h2 { font-size: 1.7rem; }
   .small { font-size: .88rem; margin: .4rem 0 1.4rem; }
-  @media (max-width: 640px) { .fields { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .fields { grid-template-columns: minmax(0, 1fr); } }
 
   .info { display: grid; gap: 0; padding-top: clamp(4.5rem, 9vw, 6rem); }
   .block { padding: 1.8rem 0; border-top: 1px solid var(--line-light); }
@@ -397,7 +398,7 @@ const includes = [
   .direct a { color: var(--navy); font-weight: 600; }
   .ph { color: #7A5A22; border-bottom: 1px dashed #B5873A; }
   @media (max-width: 960px) {
-    .grid { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: minmax(0, 1fr); }
     .info { padding-top: 1rem; }
   }
 </style>

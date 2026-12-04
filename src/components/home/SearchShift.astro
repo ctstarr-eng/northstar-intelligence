@@ -1,0 +1,165 @@
+---
+import StarMark from '../StarMark.astro';
+import Icon from '../Icon.astro';
+// Scroll-driven explainer. The visual sticks while three short steps scroll past;
+// the step nearest the middle of the screen sets the visual's state.
+const steps = [
+  {
+    k: 'Before',
+    t: 'Search used to mean a page of links.',
+    d: 'A customer typed a few keywords, scanned a list of results, and clicked through to compare businesses themselves.',
+  },
+  {
+    k: 'Now',
+    t: 'Many searches now start with an answer.',
+    d: 'AI-assisted tools such as ChatGPT, Google AI Overviews, and Perplexity often reply with a written summary that may name specific businesses, before anyone visits a website.',
+  },
+  {
+    k: 'Why it matters',
+    t: 'That answer is assembled from information about you.',
+    d: 'Your website, structured data, business listings, and reviews can all feed into it. When that information is clear, accurate, and consistent, it is easier to represent your business correctly.',
+  },
+];
+---
+<div class="shift" data-shift data-state="0">
+  <div class="stage-wrap">
+    <div class="stage" aria-hidden="true">
+      <div class="bar"><Icon name="audit" size={16} /><span>best family dentist near me</span></div>
+
+      <!-- State 0: list of links -->
+      <div class="links">
+        {[0, 1, 2, 3].map((i) => (
+          <div class="res" style={`--i:${i}`}><i class="url"></i><i class="ttl"></i><i class="ln"></i><i class="ln s"></i></div>
+        ))}
+      </div>
+
+      <!-- State 1–2: answer card -->
+      <div class="answer">
+        <div class="a-head"><StarMark size={16} /> <span>AI-assisted answer</span></div>
+        <div class="a-lines"><i style="--w:96%"></i><i style="--w:88%"></i><i style="--w:70%"></i></div>
+        <div class="mentions"><span>Business A</span><span>Business B</span><span>Business C</span></div>
+      </div>
+
+      <!-- State 2: sources -->
+      <svg class="wires" viewBox="0 0 400 60" preserveAspectRatio="none">
+        {[50, 150, 250, 350].map((x) => <path d={`M200 0 C200 32 ${x} 28 ${x} 60`} pathLength="1" />)}
+      </svg>
+      <div class="sources">
+        <span><Icon name="content" size={16} />Website</span>
+        <span><Icon name="schema" size={16} />Structured data</span>
+        <span><Icon name="pin" size={16} />Listings</span>
+        <span><Icon name="star" size={16} />Reviews</span>
+      </div>
+    </div>
+  </div>
+
+  <ol class="steps">
+    {steps.map((s, i) => (
+      <li data-step={i}>
+        <span class="k">{s.k}</span>
+        <h3>{s.t}</h3>
+        <p>{s.d}</p>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-shift]').forEach((root) => {
+    const items = [...root.querySelectorAll<HTMLElement>('[data-step]')];
+    const narrow = matchMedia('(max-width: 900px)');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const set = (i: number) => {
+      root.dataset.state = String(i);
+      items.forEach((it, n) => it.classList.toggle('active', n === i));
+    };
+    // Desktop: the step in the middle of the screen drives the visual.
+    const io = new IntersectionObserver((entries) => {
+      if (narrow.matches) return;
+      for (const e of entries) if (e.isIntersecting) set(Number((e.target as HTMLElement).dataset.step));
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    items.forEach((it) => io.observe(it));
+    // Phones: the visual plays the three stages on its own while it is on screen.
+    let timer = 0, cur = 0;
+    const stage = root.querySelector<HTMLElement>('.stage')!;
+    new IntersectionObserver(([e]) => {
+      if (!narrow.matches) return;
+      clearInterval(timer);
+      if (e.isIntersecting && !reduce) timer = window.setInterval(() => { cur = (cur + 1) % 3; set(cur); }, 3400);
+    }, { threshold: 0.6 }).observe(stage);
+    items.forEach((it, n) => it.addEventListener('click', () => { if (narrow.matches) { cur = n; set(n); } }));
+    set(narrow.matches && reduce ? 2 : 0);
+  });
+</script>
+
+<style>
+  .shift { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: start; }
+  .stage-wrap { position: sticky; top: calc(var(--header-h) + 3rem); order: 2; }
+  .stage {
+    position: relative; height: 430px; padding: 1.25rem; overflow: hidden; border-radius: 6px;
+    background: var(--navy); border: 1px solid var(--deep);
+    box-shadow: 0 50px 90px -50px rgba(7, 20, 38, .6);
+    color: var(--silver);
+  }
+  .stage::before { content: ''; position: absolute; inset: 0; background: radial-gradient(500px 260px at 80% 0%, rgba(140, 203, 255, .12), transparent 70%); pointer-events: none; }
+  .bar { position: relative; display: flex; align-items: center; gap: .6rem; padding: .7rem .9rem; border-radius: 4px; background: var(--deep); border: 1px solid rgba(199, 209, 220, .14); color: var(--cloud); font-size: .88rem; }
+  .bar :global(.icon) { color: var(--ice); }
+  i { display: block; border-radius: 3px; }
+
+  .links { position: absolute; left: 1.25rem; right: 1.25rem; top: 5.2rem; display: grid; gap: 1.1rem; transition: opacity .6s var(--ease), transform .8s var(--ease), filter .6s; }
+  .res { display: grid; gap: .4rem; transition: transform .8s var(--ease); transition-delay: calc(var(--i) * .05s); }
+  .url { width: 34%; height: 6px; background: rgba(199, 209, 220, .22); }
+  .ttl { width: 70%; height: 10px; background: rgba(140, 203, 255, .55); }
+  .ln { width: 95%; height: 6px; background: rgba(199, 209, 220, .16); }
+  .ln.s { width: 60%; }
+
+  .answer { position: absolute; left: 1.25rem; right: 1.25rem; top: 5.2rem; padding: 1rem; border-radius: 5px; border: 1px solid rgba(140, 203, 255, .4); background: linear-gradient(180deg, rgba(140, 203, 255, .1), rgba(16, 36, 61, .9)); opacity: 0; transform: translateY(18px) scale(.98); transition: opacity .7s var(--ease), transform .8s var(--ease); }
+  .a-head { display: flex; align-items: center; gap: .5rem; font: 500 .68rem var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--ice); margin-bottom: .8rem; }
+  .a-lines { display: grid; gap: .5rem; }
+  .a-lines i { height: 8px; width: var(--w); background: rgba(199, 209, 220, .28); }
+  .mentions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .9rem; }
+  .mentions span { font-size: .75rem; padding: .2rem .55rem; border-radius: 3px; background: rgba(247, 249, 252, .08); color: var(--cloud); }
+
+  .wires { position: absolute; left: 1.25rem; right: 1.25rem; top: 15.1rem; width: calc(100% - 2.5rem); height: 70px; fill: none; stroke: var(--ice); stroke-width: 1; opacity: .7; }
+  .wires path { vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1s var(--ease); }
+  .sources { position: absolute; left: 1.25rem; right: 1.25rem; top: 19.8rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: .45rem; }
+  .sources span { display: grid; justify-items: center; gap: .35rem; text-align: center; font-size: .74rem; padding: .7rem .25rem; border-radius: 4px; border: 1px dashed rgba(199, 209, 220, .3); color: var(--cloud); opacity: 0; transform: translateY(10px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+  .sources span:nth-child(2) { transition-delay: .08s; } .sources span:nth-child(3) { transition-delay: .16s; } .sources span:nth-child(4) { transition-delay: .24s; }
+  .sources :global(.icon) { color: var(--ice); }
+
+  /* States */
+  [data-state='1'] .links, [data-state='2'] .links { opacity: 0; transform: translateY(40px); filter: blur(4px); }
+  [data-state='1'] .answer, [data-state='2'] .answer { opacity: 1; transform: none; }
+  [data-state='2'] .wires path { stroke-dashoffset: 0; }
+  [data-state='2'] .sources span { opacity: 1; transform: none; }
+
+  .steps { list-style: none; margin: 0; padding: 0; order: 1; }
+  .steps li { min-height: 62vh; display: flex; flex-direction: column; justify-content: center; padding-block: 2rem; opacity: .35; transition: opacity .5s var(--ease); }
+  .steps li:first-child { min-height: 48vh; justify-content: flex-start; padding-top: 1rem; }
+  .steps li.active { opacity: 1; }
+  .k { font: 500 .74rem var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--slate-text); margin-bottom: .9rem; }
+  .steps h3 { font-size: clamp(1.6rem, 2.8vw, 2.3rem); line-height: 1.15; letter-spacing: -.02em; margin-bottom: .8rem; }
+  .steps p { font-size: 1.08rem; color: var(--slate-text); max-width: 32rem; }
+
+  @media (max-width: 900px) {
+    .shift { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+    .stage-wrap { position: relative; top: 0; order: 1; }
+    .stage { height: 300px; padding: 1rem; }
+    .links, .answer { top: 4.4rem; left: 1rem; right: 1rem; }
+    .links { gap: .8rem; }
+    .res:nth-child(4) { display: none; }
+    .wires { top: 11.6rem; left: 1rem; width: calc(100% - 2rem); height: 44px; }
+    .sources { top: 14.4rem; left: 1rem; right: 1rem; }
+    .sources span { font-size: .66rem; padding: .5rem .15rem; }
+    .mentions { display: none; }
+    .steps { order: 2; display: grid; gap: .5rem; }
+    .steps li, .steps li:first-child, .steps li:last-child { min-height: 0; padding: 1rem 1rem 1rem 1.1rem; opacity: 1; border-left: 2px solid var(--line-light); cursor: pointer; transition: border-color .4s, background .4s; }
+    .steps li.active { border-left-color: var(--navy); background: var(--white); }
+    .steps h3 { font-size: 1.25rem; margin-bottom: .4rem; }
+    .steps p { font-size: .95rem; margin: 0; }
+    .k { margin-bottom: .4rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .links, .answer, .res, .sources span, .wires path { transition: none; }
+  }
+</style>

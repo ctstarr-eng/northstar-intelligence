@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import RevealText from '../components/RevealText.astro';
 import Icon from '../components/Icon.astro';
 import AuditCTA from '../components/AuditCTA.astro';
 import { serviceDetails } from '../data/services';
@@ -33,8 +34,7 @@ const serviceSchema = {
   <section class="section on-white" aria-labelledby="fit-title">
     <div class="container fit">
       <div>
-        <span class="eyebrow" data-reveal>How it fits together</span>
-        <h2 id="fit-title" data-reveal>Four layers, guided by one audit.</h2>
+        <RevealText id="fit-title" text="Four layers, guided by one audit." />
         <p class="lead" data-reveal>Search visibility rests on layers that build on each other. An AI Search Audit shows where each layer stands today, so effort goes where it will matter most.</p>
         <p class="muted" data-reveal>You don’t need every service. Most businesses start with an audit, then focus on two or three areas that are most relevant to them.</p>
       </div>
@@ -73,7 +73,7 @@ const serviceSchema = {
                 <p class="lede">{s.lede}</p>
               </div>
             </header>
-            <div class="trio" data-reveal>
+            <div class="trio spot" data-reveal>
               <section>
                 <h3>What it involves</h3>
                 <ul class="dash">{s.involves.map((x) => <li>{x}</li>)}</ul>
@@ -131,7 +131,7 @@ const serviceSchema = {
   .note { font-size: .82rem; color: var(--slate-text); }
   .layer-items { display: flex; flex-wrap: wrap; gap: .4rem; }
   .layer-items span { font-size: .8rem; padding: .25rem .6rem; border: 1px solid var(--line-light-strong); color: var(--deep); }
-  @media (max-width: 960px) { .fit { grid-template-columns: 1fr; } }
+  @media (max-width: 960px) { .fit { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 560px) { .layer { width: 100%; } .audit-bar .mono { display: none; } }
 
   .cols { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
@@ -149,7 +149,7 @@ const serviceSchema = {
   .n { font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--slate-text); }
   .svc h2 { font-size: clamp(1.6rem, 2.6vw, 2.1rem); margin: .35rem 0 .4rem; }
   .lede { font-size: 1.1rem; color: var(--slate-text); margin: 0; }
-  .trio { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 0; background: var(--white); border: 1px solid var(--line-light); }
+  .trio { --spot: rgba(16, 36, 61, .05); display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 0; background: var(--white); border: 1px solid var(--line-light); }
   .trio section { padding: 1.6rem; }
   .trio section + section { border-left: 1px solid var(--line-light); }
   .trio h3 { font: 500 .74rem/1 var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--slate-text); margin-bottom: 1rem; }
@@ -162,10 +162,10 @@ const serviceSchema = {
   .receive { background: var(--cloud); }
   .disclaimer { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line-light); font-size: .85rem; color: var(--slate-text); }
   @media (max-width: 1100px) { .trio { grid-template-columns: 1fr 1fr; } .receive { grid-column: 1 / -1; border-left: 0 !important; border-top: 1px solid var(--line-light); } }
-  @media (max-width: 960px) { .cols { grid-template-columns: 1fr; } .toc { display: none; } }
+  @media (max-width: 960px) { .cols { grid-template-columns: minmax(0, 1fr); } .toc { display: none; } }
   @media (max-width: 640px) {
-    .trio { grid-template-columns: 1fr; }
+    .trio { grid-template-columns: minmax(0, 1fr); }
     .trio section + section { border-left: 0; border-top: 1px solid var(--line-light); }
-    .svc header { grid-template-columns: 1fr; gap: 1rem; }
+    .svc header { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   }
 </style>

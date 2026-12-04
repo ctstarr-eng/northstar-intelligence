@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import RevealText from '../components/RevealText.astro';
 import Icon from '../components/Icon.astro';
 import AuditCTA from '../components/AuditCTA.astro';
 import { industries } from '../data/industries';
@@ -18,8 +19,7 @@ import { url } from '../lib/url';
     <div class="container">
       <div class="section-head">
         <div>
-          <span class="eyebrow" data-reveal>Where we work</span>
-          <h2 id="ind-title" data-reveal>How AI search optimization applies to your business.</h2>
+          <RevealText id="ind-title" text="How AI search optimization applies to your business." />
         </div>
         <p class="lead" data-reveal>These are common starting points, not limits. If customers look for your business online, the same principles apply.</p>
       </div>
@@ -30,7 +30,7 @@ import { url } from '../lib/url';
 
       <div class="ind-list">
         {industries.map((ind, n) => (
-          <article id={ind.id} class="ind" data-reveal aria-labelledby={`${ind.id}-t`}>
+          <article id={ind.id} class="ind spot" data-reveal aria-labelledby={`${ind.id}-t`}>
             <div class="ind-head">
               <span class="ic"><Icon name={ind.icon} size={28} /></span>
               <span class="mono n">{String(n + 1).padStart(2, '0')}</span>
@@ -67,7 +67,7 @@ import { url } from '../lib/url';
   .jump a { font-size: .85rem; padding: .45rem .85rem; border: 1px solid var(--line-light-strong); text-decoration: none; color: var(--deep); transition: border-color .2s, background .2s; }
   .jump a:hover { border-color: var(--navy); background: var(--cloud); }
   .ind-list { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line-light); }
-  .ind { padding: clamp(2rem, 4vw, 3rem) clamp(1.5rem, 3vw, 3rem) clamp(2rem, 4vw, 3rem) 0; border-bottom: 1px solid var(--line-light); scroll-margin-top: calc(var(--header-h) + 1rem); display: flex; flex-direction: column; }
+  .ind { --spot: rgba(16, 36, 61, .05); padding: clamp(2rem, 4vw, 3rem) clamp(1.5rem, 3vw, 3rem) clamp(2rem, 4vw, 3rem) 0; border-bottom: 1px solid var(--line-light); scroll-margin-top: calc(var(--header-h) + 1rem); display: flex; flex-direction: column; }
   .ind:nth-child(2n) { padding-left: clamp(1.5rem, 3vw, 3rem); padding-right: 0; border-left: 1px solid var(--line-light); }
   .ind-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.6rem; }
   .ic { width: 56px; height: 56px; display: grid; place-items: center; border: 1px solid var(--line-light-strong); color: var(--navy); transition: background .3s, color .3s; }
@@ -83,7 +83,7 @@ import { url } from '../lib/url';
   .notlisted { display: flex; justify-content: space-between; align-items: center; gap: 2rem; flex-wrap: wrap; }
   .notlisted h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
   @media (max-width: 860px) {
-    .ind-list { grid-template-columns: 1fr; }
+    .ind-list { grid-template-columns: minmax(0, 1fr); }
     .ind, .ind:nth-child(2n) { padding-left: 0; padding-right: 0; border-left: 0; }
   }
 </style>

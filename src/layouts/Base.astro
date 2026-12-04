@@ -41,7 +41,7 @@ const ld = [orgSchema, ...schema];
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -75,7 +75,7 @@ const ld = [orgSchema, ...schema];
     <Footer />
     <script>
       // Section entrances: reveal elements as they scroll into view.
-      const els = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      const els = document.querySelectorAll<HTMLElement>('[data-reveal], [data-reveal-split]');
       if ('IntersectionObserver' in window) {
         const io = new IntersectionObserver((entries) => {
           for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
@@ -83,6 +83,16 @@ const ld = [orgSchema, ...schema];
         els.forEach((el) => io.observe(el));
       } else {
         els.forEach((el) => el.classList.add('is-in'));
+      }
+      // Pointer spotlight: feed cursor position to .spot elements as CSS variables.
+      if (matchMedia('(hover: hover)').matches) {
+        document.addEventListener('pointermove', (e) => {
+          const el = (e.target as Element)?.closest?.('.spot') as HTMLElement | null;
+          if (!el) return;
+          const r = el.getBoundingClientRect();
+          el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+          el.style.setProperty('--my', `${e.clientY - r.top}px`);
+        }, { passive: true });
       }
     </script>
     <style>
