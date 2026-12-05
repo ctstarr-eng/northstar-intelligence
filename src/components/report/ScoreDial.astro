@@ -1,0 +1,57 @@
+---
+// Orbital score dial: the score is drawn as an arc on an orbit, with a star at its end.
+interface Props { score: number | null; size?: number; tone?: 'dark' | 'light' }
+const { score, size = 180, tone = 'dark' } = Astro.props;
+const r = 70, c = 2 * Math.PI * r;
+const v = score === null ? 0 : Math.max(0, Math.min(100, score));
+const angle = (v / 100) * 360 - 90;
+const sx = 90 + r * Math.cos((angle * Math.PI) / 180);
+const sy = 90 + r * Math.sin((angle * Math.PI) / 180);
+const ticks = Array.from({ length: 40 }, (_, i) => i);
+---
+<div class={`dial ${tone}`} style={`--size:${size}px;--dash:${c};--off:${c * (1 - v / 100)}`} role="img" aria-label={score === null ? 'Overall score not available' : `Overall score ${score} out of 100`}>
+  <svg viewBox="0 0 180 180" aria-hidden="true">
+    <circle class="orbit-outer" cx="90" cy="90" r="86" />
+    {ticks.map((i) => {
+      const a = (i / 40) * 2 * Math.PI;
+      const long = i % 5 === 0;
+      const r1 = 80, r2 = long ? 75 : 77.5;
+      return <line class="tick" x1={90 + r1 * Math.cos(a)} y1={90 + r1 * Math.sin(a)} x2={90 + r2 * Math.cos(a)} y2={90 + r2 * Math.sin(a)} />;
+    })}
+    <circle class="track" cx="90" cy="90" r={r} />
+    <circle class="arc" cx="90" cy="90" r={r} transform="rotate(-90 90 90)" />
+    {score !== null && (
+      <g transform={`translate(${sx} ${sy})`}>
+        <g class="star">
+          <circle r="9" class="halo" />
+          <path d="M0 -7 L1.6 -1.6 L7 0 L1.6 1.6 L0 7 L-1.6 1.6 L-7 0 L-1.6 -1.6 Z" />
+        </g>
+      </g>
+    )}
+  </svg>
+  <span class="num">{score ?? '–'}</span>
+</div>
+
+<style>
+  .dial { position: relative; width: var(--size); height: var(--size); display: grid; place-items: center; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .orbit-outer { fill: none; stroke: rgba(199, 209, 220, .18); stroke-width: .6; stroke-dasharray: 1 3; }
+  .tick { stroke: rgba(199, 209, 220, .35); stroke-width: .8; }
+  .track { fill: none; stroke: rgba(199, 209, 220, .14); stroke-width: 5; }
+  .arc { fill: none; stroke: var(--ice); stroke-width: 5; stroke-linecap: round; stroke-dasharray: var(--dash); stroke-dashoffset: var(--off); animation: draw 1.6s var(--ease) both; filter: drop-shadow(0 0 6px rgba(140, 203, 255, .45)); }
+  .star path { fill: #fff; }
+  .star .halo { fill: rgba(140, 203, 255, .25); }
+  .star { animation: appear .6s 1.3s both; }
+  .num { font: 700 calc(var(--size) * .3)/1 var(--font-head); color: var(--cloud); letter-spacing: -.02em; }
+  .light .num { color: var(--navy); }
+  .light .track { stroke: #E3E9F0; }
+  .light .arc { stroke: var(--navy); filter: none; }
+  .light .tick { stroke: rgba(16, 36, 61, .25); }
+  .light .orbit-outer { stroke: rgba(16, 36, 61, .2); }
+  .light .star path { fill: var(--navy); }
+  @keyframes draw { from { stroke-dashoffset: var(--dash); } }
+  @keyframes appear { from { opacity: 0; transform: scale(.4); } }
+  .star { transform-box: fill-box; transform-origin: center; }
+  @media (prefers-reduced-motion: reduce) { .arc, .star { animation: none; } }
+  @media print { .num { color: var(--navy) !important; } .arc { stroke: var(--navy); filter: none; } }
+</style>

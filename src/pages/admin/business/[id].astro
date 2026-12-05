@@ -1,0 +1,286 @@
+---
+// Business detail: audit results, crawl details, requests, outreach history and notes.
+import Admin from '../../../layouts/Admin.astro';
+import { env } from 'cloudflare:workers';
+import { getDb } from '../../../server/db';
+import { CATEGORIES, type CategoryScore, type TopFinding } from '../../../server/rubric';
+import { OUTREACH_IDS, OUTREACH_STATUSES, REQUEST_STATUSES, adminForm, dateOnly, fmtDate, outreachLabel, relTime, scoreBand } from '../../../server/admin';
+import { cleanText, isValidEmail, newId, nowIso } from '../../../server/util';
+
+export const prerender = false;
+
+const id = Astro.params.id ?? '';
+if (!/^[0-9a-f-]{36}$/.test(id)) return new Response(null, { status: 404 });
+const db = await getDb(env);
+const admin = Astro.locals.admin!;
+
+// ---- Actions (POST → redirect) ----
+if (Astro.request.method === 'POST') {
+  const f = await adminForm(Astro.request);
+  const exists = await db.prepare('SELECT id FROM businesses WHERE id = ?').bind(id).first();
+  if (!exists) return new Response(null, { status: 404 });
+  let flash = 'err:Invalid request.';
+  if (f) {
+    const action = f.get('action');
+    if (action === 'outreach') {
+      const status = String(f.get('status') ?? '');
+      const notes = cleanText(f.get('notes'), 4000) || null;
+      const contactDate = dateOnly(f.get('contact_date'));
+      const followDate = dateOnly(f.get('follow_up_date'));
+      const followNotes = cleanText(f.get('follow_up_notes'), 1000) || null;
+      if (!OUTREACH_IDS.includes(status)) flash = 'err:Choose a valid outreach status.';
+      else {
+        await db.batch([
+          db.prepare('INSERT INTO outreach_events (id, business_id, status, contact_date, notes, follow_up_date, follow_up_notes, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+            .bind(newId(), id, status, contactDate, notes, followDate, followNotes, nowIso(), admin.email),
+          db.prepare('UPDATE businesses SET outreach_status = ? WHERE id = ?').bind(status, id),
+        ]);
+        flash = `ok:Outreach updated to “${outreachLabel(status)}”.`;
+      }
+    } else if (action === 'note') {
+      const body = cleanText(f.get('body'), 4000);
+      if (!body) flash = 'err:The note is empty.';
+      else { await db.prepare('INSERT INTO business_notes (id, business_id, body, created_at, created_by) VALUES (?, ?, ?, ?, ?)').bind(newId(), id, body, nowIso(), admin.email).run(); flash = 'ok:Note added.'; }
+    } else if (action === 'delete_note') {
+      await db.prepare('DELETE FROM business_notes WHERE id = ? AND business_id = ?').bind(String(f.get('note_id') ?? ''), id).run();
+      flash = 'ok:Note deleted.';
+    } else if (action === 'details') {
+      const name = cleanText(f.get('name'), 160);
+      const email = cleanText(f.get('contact_email'), 254).toLowerCase();
+      if (email && !isValidEmail(email)) flash = 'err:That email address does not look valid.';
+      else {
+        await db.prepare(`UPDATE businesses SET name = ?, name_source = CASE WHEN ? IS NULL THEN NULL ELSE 'manual' END, contact_email = ? WHERE id = ?`).bind(name || null, name || null, email || null, id).run();
+        flash = 'ok:Details saved.';
+      }
+    } else if (action === 'request_status') {
+      const st = String(f.get('status') ?? '');
+      if (REQUEST_STATUSES.some(([k]) => k === st)) {
+        await db.prepare('UPDATE report_requests SET status = ? WHERE id = ? AND business_id = ?').bind(st, String(f.get('request_id') ?? ''), id).run();
+        flash = 'ok:Request updated.';
+      }
+    }
+  }
+  const back = new URL(Astro.url); back.searchParams.set('flash', flash);
+  return Astro.redirect(back.pathname + back.search, 303);
+}
+
+// ---- Load ----
+const b = await db.prepare('SELECT * FROM businesses WHERE id = ?').bind(id).first<Record<string, any>>();
+if (!b) return new Response(null, { status: 404 });
+const audits = (await db.prepare('SELECT id, status, overall_score, created_at, completed_at, error FROM audits WHERE business_id = ? ORDER BY created_at DESC LIMIT 50').bind(id).all<Record<string, any>>()).results;
+const wanted = Astro.url.searchParams.get('audit');
+const auditId = audits.find((a) => a.id === wanted)?.id ?? audits.find((a) => a.status === 'complete')?.id ?? audits[0]?.id;
+const a = auditId ? await db.prepare('SELECT * FROM audits WHERE id = ?').bind(auditId).first<Record<string, any>>() : null;
+const findings = a ? (await db.prepare(`SELECT * FROM audit_findings WHERE audit_id = ? ORDER BY CASE status WHEN 'fail' THEN 0 WHEN 'partial' THEN 1 WHEN 'not_tested' THEN 3 ELSE 2 END,
+  CASE severity WHEN 'high' THEN 0 WHEN 'medium' THEN 1 WHEN 'low' THEN 2 ELSE 3 END, max_points DESC`).bind(a.id).all<Record<string, any>>()).results : [];
+const requests = (await db.prepare('SELECT * FROM report_requests WHERE business_id = ? ORDER BY created_at DESC').bind(id).all<Record<string, any>>()).results;
+const events = (await db.prepare('SELECT * FROM outreach_events WHERE business_id = ? ORDER BY created_at DESC').bind(id).all<Record<string, any>>()).results;
+const notes = (await db.prepare('SELECT * FROM business_notes WHERE business_id = ? ORDER BY created_at DESC').bind(id).all<Record<string, any>>()).results;
+await db.prepare('UPDATE notifications SET read = 1 WHERE business_id = ? AND read = 0').bind(id).run();
+
+const cats: CategoryScore[] = a?.category_json ? JSON.parse(a.category_json) : [];
+const top: TopFinding[] = a?.top_findings_json ? JSON.parse(a.top_findings_json) : [];
+const crawl = a?.crawl_json ? JSON.parse(a.crawl_json) : null;
+const info = b.info_json ? JSON.parse(b.info_json) : null;
+const reportUrl = a?.public_token ? new URL(`/report/${a.public_token}`, Astro.url).toString() : null;
+const flashRaw = Astro.url.searchParams.get('flash');
+const flash = flashRaw && /^(ok|err):/.test(flashRaw) ? { err: flashRaw.startsWith('err:'), text: flashRaw.slice(flashRaw.indexOf(':') + 1).slice(0, 200) } : null;
+const today = new Date().toISOString().slice(0, 10);
+const byCat = CATEGORIES.map((c) => ({ ...c, items: findings.filter((x) => x.category === c.id) }));
+const statusLabel: Record<string, string> = { pass: 'Pass', partial: 'Partial', fail: 'Fail', not_tested: 'Not tested' };
+const websiteHref = /^https?:\/\//.test(b.website_url) ? b.website_url : `https://${b.domain}`;
+---
+<Admin title={b.name ?? b.domain} section="prospects">
+  <p class="small" style="margin:0 0 .5rem"><a href="/admin/prospects">← All prospects</a></p>
+  {flash && <div class:list={['flash', { err: flash.err }]} role="status">{flash.text}</div>}
+  <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:flex-start">
+    <div style="min-width:0">
+      <h1>{b.name ?? b.domain}</h1>
+      <p class="sub" style="margin-bottom:1rem">
+        <a href={websiteHref} target="_blank" rel="noopener noreferrer nofollow">{b.domain} ↗</a>
+        · First seen {fmtDate(b.first_seen_at)} · <span class={`pill s-${b.outreach_status}`}>{outreachLabel(b.outreach_status)}</span>
+        {b.report_requested ? <> · <span class="pill flag">Report requested</span></> : null}
+      </p>
+    </div>
+    {a && a.status === 'complete' && <div style="text-align:right"><span class="eyebrow-s">Overall</span><div><span class={`score ${scoreBand(a.overall_score)}`} style="font-size:1.4rem;padding:.45rem .6rem">{a.overall_score ?? '–'}</span></div></div>}
+  </div>
+
+  <div class="grid-2">
+    <div>
+      {!a ? <section class="panel empty">No audits recorded for this business.</section> : (
+        <>
+          <section class="panel">
+            <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:baseline">
+              <h2>Audit · {fmtDate(a.created_at, true)}</h2>
+              {audits.length > 1 && (
+                <form method="get" style="display:flex;gap:.4rem;align-items:center">
+                  <select name="audit" aria-label="Choose audit">{audits.map((x) => <option value={x.id} selected={x.id === a.id}>{fmtDate(x.created_at)} · {x.status}{x.overall_score != null ? ` · ${x.overall_score}` : ''}</option>)}</select>
+                  <button class="abtn ghost sm" type="submit">View</button>
+                </form>
+              )}
+            </div>
+            {a.status !== 'complete' ? (
+              <p><span class={`pill st-${a.status}`}>{a.status}</span> {a.error ?? a.message ?? ''}</p>
+            ) : (
+              <>
+                <div class="metrics" style="margin:.4rem 0 1rem">
+                  {CATEGORIES.map((c) => { const s = cats.find((x) => x.id === c.id); return (
+                    <div class="metric"><small>{c.label}</small><b><span class={`score ${scoreBand(s?.score)}`} style="font-size:1.05rem">{s?.score ?? '–'}</span></b>
+                      <small>{s ? `${s.checks.pass} pass · ${s.checks.partial} partial · ${s.checks.fail} fail${s.limited ? ' · limited data' : ''}` : ''}</small></div>
+                  ); })}
+                </div>
+                {a.summary && <p>{a.summary}</p>}
+                <h2 style="margin-top:1.2rem">Top 3 shown to the visitor <span class="muted small">({top[0]?.source === 'ai' ? 'written by AI from rubric findings' : 'rubric fallback text'})</span></h2>
+                <ol style="padding-left:1.2rem;margin:0">{top.map((t) => <li style="margin-bottom:.6rem"><strong>{t.title}</strong><div class="small muted">{t.explanation}</div></li>)}</ol>
+              </>
+            )}
+            <dl class="kv" style="margin-top:1.2rem">
+              <dt>Submitted URL</dt><dd>{a.requested_url}</dd>
+              <dt>Submitted by</dt><dd>{a.email}</dd>
+              {reportUrl && <><dt>Public report</dt><dd><a href={reportUrl} target="_blank" rel="noopener">{reportUrl}</a></dd></>}
+              <dt>Pages crawled</dt><dd>{a.pages_crawled ?? '–'}{a.duration_ms ? ` in ${(a.duration_ms / 1000).toFixed(1)}s` : ''}</dd>
+              <dt>AI summary</dt><dd>{a.ai_status}{a.ai_model ? ` · ${a.ai_model}` : ''}{a.ai_input_tokens ? ` · ${a.ai_input_tokens}/${a.ai_output_tokens} tokens` : ''}{a.ai_error ? ` · ${a.ai_error}` : ''}</dd>
+              <dt>Results email</dt><dd>{a.email_status}{a.email_error ? ` · ${a.email_error}` : ''}</dd>
+              <dt>Rubric</dt><dd>{a.rubric_version ?? '–'}</dd>
+            </dl>
+          </section>
+
+          {findings.length > 0 && (
+            <section class="panel">
+              <h2>All findings</h2>
+              <p class="small muted" style="margin-top:-.5rem">Every check is automated from the crawl. “Not tested” items were excluded from scores.</p>
+              {byCat.map((c) => c.items.length > 0 && (
+                <details open={c.items.some((x) => x.status === 'fail')}>
+                  <summary style="cursor:pointer;padding:.55rem 0;font-weight:600;color:var(--navy)">{c.label} <span class="muted small">({c.items.filter((x) => x.status === 'fail').length} fail, {c.items.filter((x) => x.status === 'partial').length} partial)</span></summary>
+                  <div class="tbl-wrap" style="margin-bottom:.8rem">
+                    <table class="tbl">
+                      <thead><tr><th>Check</th><th>Result</th><th class="num">Points</th></tr></thead>
+                      <tbody>
+                        {c.items.map((x) => (
+                          <tr>
+                            <td>
+                              <strong>{x.title}</strong> <span class="muted small">· {x.severity}</span>
+                              {x.evidence && <div class="small muted" style="overflow-wrap:anywhere">{x.evidence}</div>}
+                              {x.description && <div class="small" style="margin-top:.25rem">{x.description}</div>}
+                              {x.recommendation && <div class="small" style="margin-top:.25rem"><strong>Fix:</strong> {x.recommendation}</div>}
+                              {x.source_url && <div class="small"><a href={x.source_url} target="_blank" rel="noopener noreferrer nofollow" style="overflow-wrap:anywhere">{x.source_url}</a></div>}
+                            </td>
+                            <td><span class:list={['pill', { 'st-failed': x.status === 'fail', 'st-running': x.status === 'partial', 's-interested': x.status === 'pass' }]}>{statusLabel[x.status] ?? x.status}</span></td>
+                            <td class="num small muted nowrap">{x.points != null ? `${Math.round(x.points * 10) / 10}/${x.max_points}` : '–'}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </details>
+              ))}
+            </section>
+          )}
+
+          {crawl && (
+            <section class="panel">
+              <h2>Crawl details</h2>
+              <dl class="kv" style="margin-bottom:1rem">
+                <dt>robots.txt</dt><dd>{crawl.robots?.status}{crawl.robots?.blockedAiBots?.length ? ` · blocks ${crawl.robots.blockedAiBots.join(', ')}` : ''}</dd>
+                <dt>Sitemap</dt><dd>{crawl.sitemap?.status}{crawl.sitemap?.url ? ` · ${crawl.sitemap.url}` : ''}{crawl.sitemap?.urlCount ? ` · ${crawl.sitemap.urlCount} URLs` : ''}</dd>
+                <dt>Performance</dt><dd>{crawl.perf?.status === 'measured' ? `PageSpeed ${crawl.perf.performance}${crawl.perf.lcpMs ? ` · LCP ${(crawl.perf.lcpMs / 1000).toFixed(1)}s` : ''}${crawl.perf.cls != null ? ` · CLS ${crawl.perf.cls}` : ''}` : `Not tested${crawl.perf?.reason ? ` (${crawl.perf.reason})` : ''}`}</dd>
+                <dt>Links checked</dt><dd>{crawl.linkChecks?.length ?? 0}{crawl.linkChecks?.some((l: any) => !l.ok) ? ` · ${crawl.linkChecks.filter((l: any) => !l.ok).length} broken` : ''}</dd>
+              </dl>
+              <div class="tbl-wrap">
+                <table class="tbl">
+                  <thead><tr><th>Page</th><th class="num">Status</th><th class="num">Words</th><th class="num">ms</th></tr></thead>
+                  <tbody>
+                    {(crawl.pages ?? []).map((pg: any) => <tr><td><div class="small" style="overflow-wrap:anywhere">{pg.url}</div><div class="small muted">{pg.title}</div></td><td class="num">{pg.status}</td><td class="num">{pg.words}</td><td class="num muted">{pg.ms}</td></tr>)}
+                    {(crawl.failed ?? []).map((pg: any) => <tr><td class="small" style="overflow-wrap:anywhere">{typeof pg === 'string' ? pg : pg.url}</td><td class="num" colspan="3"><span class="pill st-failed">failed</span> <span class="small muted">{typeof pg === 'string' ? '' : pg.error ?? pg.status ?? ''}</span></td></tr>)}
+                    {(crawl.linkChecks ?? []).filter((l: any) => !l.ok).map((l: any) => <tr><td class="small" style="overflow-wrap:anywhere">{l.url}</td><td class="num" colspan="3"><span class="pill st-failed">broken link</span> <span class="small muted">{l.status ?? l.error}</span></td></tr>)}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+        </>
+      )}
+    </div>
+
+    <div>
+      <section class="panel">
+        <h2>Update outreach</h2>
+        <p class="small muted" style="margin-top:-.5rem">Records what you did. Nothing here sends an email.</p>
+        <form method="post" class="form-grid">
+          <input type="hidden" name="action" value="outreach" />
+          <label class="full">Status<select name="status">{OUTREACH_STATUSES.map(([k, l]) => <option value={k} selected={b.outreach_status === k}>{l}</option>)}</select></label>
+          <label>Contact date<input type="date" name="contact_date" value={today} /></label>
+          <label>Follow-up date<input type="date" name="follow_up_date" /></label>
+          <label class="full">What happened<textarea name="notes" rows="3" maxlength="4000" placeholder="e.g. Emailed owner with report link"></textarea></label>
+          <label class="full">Follow-up notes<input type="text" name="follow_up_notes" maxlength="1000" /></label>
+          <div class="full"><button class="abtn" type="submit">Save outreach update</button></div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>Contact & details</h2>
+        <form method="post" class="form-grid">
+          <input type="hidden" name="action" value="details" />
+          <label class="full">Business name {b.name_source && <span class="muted">(from {b.name_source})</span>}<input type="text" name="name" value={b.name ?? ''} maxlength="160" placeholder="Not identified" /></label>
+          <label class="full">Contact email<input type="email" name="contact_email" value={b.contact_email ?? ''} maxlength="254" /></label>
+          <div class="full"><button class="abtn ghost sm" type="submit">Save details</button></div>
+        </form>
+        <dl class="kv" style="margin-top:1rem">
+          <dt>Marketing consent</dt><dd>{b.marketing_consent ? `Yes (${fmtDate(b.marketing_consent_at)})` : 'No'}</dd>
+          {info?.phones?.length ? <><dt>Phones on site</dt><dd>{info.phones.join(', ')}</dd></> : null}
+          {info?.emails?.length ? <><dt>Emails on site</dt><dd>{info.emails.join(', ')}</dd></> : null}
+          {info?.profiles?.length ? <><dt>Profiles</dt><dd>{info.profiles.map((u: string) => <div><a href={u} target="_blank" rel="noopener noreferrer nofollow">{u}</a></div>)}</dd></> : null}
+          {info?.description ? <><dt>Meta description</dt><dd class="small">{info.description}</dd></> : null}
+        </dl>
+      </section>
+
+      <section class="panel">
+        <h2>Report requests</h2>
+        {requests.length === 0 ? <p class="small muted">None.</p> : requests.map((r) => (
+          <div style="border-top:1px solid var(--line-light);padding:.7rem 0">
+            <strong>{r.name}</strong> · <a href={`mailto:${r.email}`}>{r.email}</a>
+            <div class="small muted">{r.business_name} · {fmtDate(r.created_at, true)}</div>
+            {r.message && <p class="small" style="white-space:pre-line;margin:.35rem 0">{r.message}</p>}
+            <form method="post" style="display:flex;gap:.4rem;margin-top:.35rem">
+              <input type="hidden" name="action" value="request_status" /><input type="hidden" name="request_id" value={r.id} />
+              <select name="status" aria-label="Request status">{REQUEST_STATUSES.map(([k, l]) => <option value={k} selected={r.status === k}>{l}</option>)}</select>
+              <button class="abtn ghost sm" type="submit">Update</button>
+            </form>
+          </div>
+        ))}
+      </section>
+
+      <section class="panel">
+        <h2>Outreach history</h2>
+        {events.length === 0 ? <p class="small muted">No outreach recorded yet.</p> : (
+          <ul class="timeline">
+            {events.map((e) => (
+              <li>
+                <strong>{outreachLabel(e.status)}</strong> <span class="muted small">· {e.contact_date ? `contact ${fmtDate(e.contact_date)} · ` : ''}logged {relTime(e.created_at)} by {e.created_by}</span>
+                {e.notes && <p>{e.notes}</p>}
+                {e.follow_up_date && <p class="small"><strong>Follow up {fmtDate(e.follow_up_date)}</strong>{e.follow_up_notes ? `: ${e.follow_up_notes}` : ''}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section class="panel">
+        <h2>Notes</h2>
+        <form method="post" style="display:grid;gap:.5rem;margin-bottom:1rem">
+          <input type="hidden" name="action" value="note" />
+          <textarea name="body" rows="3" maxlength="4000" required aria-label="New note"></textarea>
+          <div><button class="abtn ghost sm" type="submit">Add note</button></div>
+        </form>
+        {notes.map((n) => (
+          <div style="border-top:1px solid var(--line-light);padding:.6rem 0">
+            <p class="small" style="white-space:pre-line;margin:0 0 .25rem;overflow-wrap:anywhere">{n.body}</p>
+            <div class="small muted" style="display:flex;justify-content:space-between;gap:.5rem">{n.created_by} · {relTime(n.created_at)}
+              <form method="post" style="margin:0"><input type="hidden" name="action" value="delete_note" /><input type="hidden" name="note_id" value={n.id} /><button class="linkbtn" style="color:#A0302A" type="submit">Delete</button></form>
+            </div>
+          </div>
+        ))}
+      </section>
+    </div>
+  </div>
+</Admin>

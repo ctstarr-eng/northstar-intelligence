@@ -48,6 +48,8 @@ export interface ServiceDetail {
   involves: string[];
   matters: string;
   receive: string[];
+  /** Optional availability note, e.g. for features that are planned but not yet offered. */
+  note?: string;
 }
 
 /** Full service descriptions used on the /services page. */
@@ -203,5 +205,6 @@ export const serviceDetails: ServiceDetail[] = [
       'Observed changes compared with your baseline',
       'Updated recommendations',
     ],
+    note: 'Reviews are carried out by us, by hand, on an agreed schedule. Automated, continuous visibility monitoring is planned but not available yet.',
   },
 ];

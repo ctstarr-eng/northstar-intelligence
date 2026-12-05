@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { site } from '../site.config';
+import { url } from '../lib/url';
+
+const updated = 'December 2026';
+---
+<Base title="Privacy" description={`How ${site.name} collects, uses and protects information, including the free website audit and contact forms.`}>
+  <PageHero eyebrow="Privacy" title="What we collect, and what we do with it." lead="Plain-language answers about the free audit, our forms, and the services we rely on." seed={12} />
+
+  <section class="section on-white">
+    <div class="container prose">
+      <p class="meta">Last updated {updated}</p>
+
+      <h2>The free website audit</h2>
+      <p>When you run an audit we store the website address you entered, your email address, whether you chose to receive occasional updates, and the time of the request. We also store a salted, one-way hash of your IP address so we can limit abuse. We never store the IP address itself.</p>
+      <p>Our crawler (it identifies itself as <code>NorthstarAuditBot</code>) reads only publicly accessible pages of the site you entered, plus files such as <code>robots.txt</code> and the sitemap. It follows the instructions in <code>robots.txt</code> and does not log in, submit forms, or access anything private.</p>
+      <p>Your results are available at a private link containing a long random code. Anyone who has that link can view the report, so share it only with people you trust.</p>
+
+      <h2>How we use AI</h2>
+      <p>Scores are calculated by fixed, published rules. To write the plain-language summary we send Google’s Gemini service the rubric results and short excerpts of the public website content we reviewed. <strong>We do not send your email address or any contact details you gave us.</strong> Google processes that content under its own terms. If the AI step fails, the report uses rule-based text instead; we never invent results.</p>
+
+      <h2>Emails</h2>
+      <p>We use your email to send your audit results, and to reply to requests you make. We may follow up personally about the results you asked for. You will only receive general updates if you ticked the box to opt in, and every email includes a one-click unsubscribe link. Emails are delivered by Resend, an email delivery service.</p>
+
+      <h2>Report requests and the contact form</h2>
+      <p>If you request a comprehensive analysis or send us a message, we store the details you provide (such as your name, email, business name and message) so we can respond. A phone number is never required.</p>
+
+      <h2>Services we rely on</h2>
+      <ul>
+        <li><strong>Cloudflare</strong> hosts this website and its database, and may provide bot protection on our forms.</li>
+        <li><strong>Google Gemini</strong> writes audit summaries from public website content, as described above.</li>
+        <li><strong>Google PageSpeed Insights</strong> may be used to measure the performance of the site you entered; it receives only that site’s address.</li>
+        <li><strong>Resend</strong> delivers our emails.</li>
+      </ul>
+      <p>We do not sell your information, and we do not use advertising or analytics cookies.</p>
+
+      <h2>How long we keep it</h2>
+      <p>Audit results and messages are kept so we can refer back to them, until you ask us to delete them. Rate-limiting records are deleted automatically within a few days.</p>
+
+      <h2>Your choices</h2>
+      <p>You can unsubscribe from any email using the link it contains. To see, correct or delete the information we hold about you, <a href={url('contact')}>contact us</a> and we will act on your request.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .prose { max-width: 46rem; }
+  .meta { font: 500 .75rem var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--slate-text); margin-bottom: 2rem; }
+  .prose h2 { font-size: clamp(1.3rem, 2.2vw, 1.6rem); margin: 2.4rem 0 .8rem; }
+  .prose p, .prose li { color: var(--deep); }
+  .prose ul { padding-left: 1.2rem; margin: 0 0 1.1em; }
+  .prose li { margin-bottom: .5rem; }
+  .prose a { color: var(--navy); font-weight: 600; }
+  .prose code { font: .9em var(--font-display); background: var(--cloud); padding: .1em .35em; }
+</style>

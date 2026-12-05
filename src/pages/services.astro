@@ -87,6 +87,7 @@ const serviceSchema = {
                 <ul class="ticks">{s.receive.map((x) => <li><Icon name="check" size={16} />{x}</li>)}</ul>
               </section>
             </div>
+            {s.note && <p class="svc-note" data-reveal><span class="mono">Availability</span>{s.note}</p>}
           </article>
         ))}
         <p class="disclaimer">Search and AI platforms decide independently how to rank, summarize, and cite information. Our services improve the quality, accuracy, and structure of your business information; they do not guarantee specific rankings, placements, or mentions.</p>
@@ -94,7 +95,7 @@ const serviceSchema = {
     </div>
   </section>
 
-  <AuditCTA title="Not sure where to start?" text="A complimentary initial AI Search Audit is the simplest first step. We’ll identify potential opportunities and suggest where to focus." />
+  <AuditCTA title="Not sure where to start?" text="The free automated audit is the simplest first step: a preliminary score across five categories and the three biggest opportunities on your site, in about a minute." />
 </Base>
 
 <script>
@@ -115,6 +116,8 @@ const serviceSchema = {
 <style>
   .fit { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: center; }
   .stack { display: grid; gap: 1rem; }
+  .svc-note { margin-top: 1.25rem; padding: .85rem 1rem; border-left: 2px solid var(--ice); background: rgba(140, 203, 255, .1); font-size: .92rem; display: flex; gap: .9rem; flex-wrap: wrap; align-items: baseline; }
+  .svc-note .mono { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--slate-text); }
   .audit-bar { display: flex; align-items: center; gap: .6rem; padding: .85rem 1.1rem; background: var(--navy); color: var(--cloud); font: 600 .95rem var(--font-head); }
   .audit-bar :global(.icon) { color: var(--ice); }
   .audit-bar .mono { margin-left: auto; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ice); font-weight: 500; }

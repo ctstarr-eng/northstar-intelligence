@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Northstar Intelligence: site-wide settings.
-// Business details, contact info, social links and the form endpoint all live
+// Business details, contact info and social links live
 // here. Edit this file first. Empty strings are hidden or shown as placeholders.
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -28,12 +28,6 @@ export const site = {
     instagram: '',
   },
 
-  form: {
-    // The free-audit form POSTs JSON to this URL. Set it with the
-    // PUBLIC_FORM_ENDPOINT environment variable (see README). Never put an API
-    // key or secret here: everything in this file is visible in the browser.
-    endpoint: import.meta.env.PUBLIC_FORM_ENDPOINT ?? '',
-  },
 };
 
 export const nav = [
@@ -41,6 +35,7 @@ export const nav = [
   { label: 'Industries', href: 'industries' },
   { label: 'Process', href: 'process' },
   { label: 'About', href: 'about' },
+  { label: 'Contact', href: 'contact' },
 ];
 
-export const auditCta = { label: 'Request a Free AI Search Audit', href: 'contact' };
+export const auditCta = { label: 'Run a Free AI Search Audit', href: 'audit' };

@@ -16,7 +16,7 @@ const { email, phone, location } = site.contact;
       <a href={url()} class="brand" aria-label="Northstar Intelligence, home"><Logo tone="light" size="md" /></a>
       <p class="tagline">{site.tagline}</p>
       <p class="pos">{site.positioning}</p>
-      <a class="btn btn-primary" href={url('contact')}>Request a Free Audit <Icon name="arrow" /></a>
+      <a class="btn btn-primary" href={url('audit')}>Run a Free Audit <Icon name="arrow" /></a>
     </div>
 
     <nav class="col" aria-label="Company">
@@ -24,7 +24,8 @@ const { email, phone, location } = site.contact;
       <ul>
         <li><a href={url()}>Home</a></li>
         {nav.map((n) => <li><a href={url(n.href)}>{n.label}</a></li>)}
-        <li><a href={url('contact')}>Free Audit</a></li>
+        <li><a href={url('audit')}>Free Audit</a></li>
+        <li><a href={url('contact')}>Contact</a></li>
       </ul>
     </nav>
 
@@ -52,7 +53,7 @@ const { email, phone, location } = site.contact;
   </div>
 
   <div class="container bottom">
-    <p>© {year} {site.name}. All rights reserved.</p>
+    <p>© {year} {site.name}. All rights reserved. <a class="legal" href={url('privacy')}>Privacy</a></p>
     <p class="tm">ChatGPT, Google, and Perplexity are trademarks of their respective owners. {site.name} is independent and not affiliated with, endorsed by, or able to control any search or AI platform.</p>
   </div>
 </footer>
@@ -72,6 +73,7 @@ const { email, phone, location } = site.contact;
   .social { margin-top: 1.4rem; }
   .bottom { border-top: 1px solid var(--line-dark); padding-block: 1.6rem 2.2rem; display: flex; justify-content: space-between; gap: 1rem 3rem; flex-wrap: wrap; font-size: .8rem; color: var(--silver); }
   .bottom p { margin: 0; opacity: .75; }
+  .legal { margin-left: 1rem; color: inherit; }
   .tm { max-width: 46rem; }
   @media (max-width: 1080px) { .top { grid-template-columns: 1fr 1fr 1fr; } .brand-col { grid-column: 1 / -1; } }
   @media (max-width: 640px) { .top { grid-template-columns: 1fr 1fr; } }

@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+export const prerender = false;
+const t = Astro.url.searchParams.get('t') ?? '';
+const status = Astro.url.searchParams.get('status');
+const validToken = /^[A-Za-z0-9_-]{20,64}$/.test(t);
+---
+<Base title="Email preferences" noindex>
+  <section class="section on-cloud">
+    <div class="container box">
+      {status === 'done' ? (
+        <><h1>You’re unsubscribed.</h1><p>We won’t send further emails to that address. Your report link still works if you need it.</p></>
+      ) : status === 'invalid' || (!validToken && !status) ? (
+        <><h1>This link isn’t valid.</h1><p>Use the unsubscribe link from your email, or <a href="/contact">contact us</a> and we’ll remove you manually.</p></>
+      ) : (
+        <form method="post" action="/api/unsubscribe">
+          <h1>Unsubscribe from Northstar emails?</h1>
+          <p>We’ll stop sending emails to the address used for this report.</p>
+          <input type="hidden" name="t" value={t} />
+          <button class="btn btn-navy" type="submit">Unsubscribe</button>
+        </form>
+      )}
+    </div>
+  </section>
+</Base>
+<style>
+  .box { max-width: 620px; padding-block: clamp(3rem, 8vw, 6rem); }
+  h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin-bottom: 1rem; }
+  p { margin-bottom: 1.5rem; }
+</style>

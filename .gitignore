@@ -8,3 +8,7 @@ dist/
 
 # Cloudflare local dev cache
 .wrangler/
+
+# Local secrets for wrangler dev
+.dev.vars
+.dev.vars.*

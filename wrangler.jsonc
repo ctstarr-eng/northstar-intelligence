@@ -1,11 +1,28 @@
-// Cloudflare Workers config: serves the static site built into dist/.
+// Cloudflare Workers configuration.
+// Static pages are served from dist/ as assets; server routes, the audit Workflow and
+// the daily digest run in the Worker defined in src/worker.ts.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "northstar-intelligence",
+  "main": "./src/worker.ts",
   "compatibility_date": "2025-09-01",
-  "assets": {
-    "directory": "./dist",
-    // Show the site's own 404 page for unknown URLs instead of a blank page.
-    "not_found_handling": "404-page"
+  "compatibility_flags": ["nodejs_compat"],
+  // Static files are served directly; anything that isn't a file (reports, API, admin,
+  // and unknown URLs, which get the branded 404 page) is handled by the Worker.
+  "assets": { "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  // Database. No database_id: Wrangler creates the database automatically on first deploy.
+  "d1_databases": [{ "binding": "DB", "database_name": "northstar-intelligence" }],
+  // Background audit job (crawl → score → AI → save → email), run in retryable steps.
+  "workflows": [{ "name": "northstar-audit", "binding": "AUDIT_WORKFLOW", "class_name": "AuditWorkflow" }],
+  // Daily admin digest (13:17 UTC).
+  "triggers": { "crons": ["17 13 * * *"] },
+  // Non-secret settings. Secrets (API keys) and EMAIL_FROM / ADMIN_NOTIFY_EMAIL are set in the
+  // Cloudflare dashboard (Settings → Variables and Secrets), never here. keep_vars stops a deploy
+  // from deleting variables added in the dashboard.
+  "keep_vars": true,
+  "vars": {
+    "PUBLIC_SITE_URL": "https://northstar-intelligence.ct-starr.workers.dev",
+    "GEMINI_MODEL": "gemini-flash-lite-latest"
   }
 }

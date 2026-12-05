@@ -1,0 +1,37 @@
+/* Shared form system: audit, contact, report request, admin. */
+.nsform { display: block; }
+.nsform .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3rem 1.4rem; }
+.nsform .field { display: grid; gap: .45rem; align-content: start; }
+.nsform .field.full { grid-column: 1 / -1; }
+.nsform label { font-size: .9rem; font-weight: 600; color: var(--navy); }
+.nsform .req { color: var(--deep); }
+.nsform .opt { font-weight: 400; color: var(--slate-text); }
+.nsform input:not([type='checkbox']), .nsform select, .nsform textarea {
+  width: 100%; min-height: 50px; padding: .75rem .9rem; color: var(--navy); background: var(--cloud);
+  border: 1px solid rgba(16, 36, 61, .28); border-radius: var(--radius); font-size: 1rem;
+  transition: border-color .2s, background .2s, box-shadow .2s;
+}
+.nsform textarea { resize: vertical; min-height: 120px; line-height: 1.55; }
+.nsform input::placeholder, .nsform textarea::placeholder { color: var(--slate-text); }
+.nsform input:hover, .nsform select:hover, .nsform textarea:hover { border-color: rgba(16, 36, 61, .5); }
+.nsform input:focus, .nsform select:focus, .nsform textarea:focus { outline: none; border-color: var(--navy); background: var(--white); box-shadow: 0 0 0 3px rgba(140, 203, 255, .55); }
+.nsform [aria-invalid='true'] { border-color: #B3261E !important; background: #FFF8F7 !important; }
+.nsform .hint { font-size: .8rem; color: var(--slate-text); margin: 0; }
+.nsform .err { font-size: .84rem; color: #B3261E; margin: 0; font-weight: 500; }
+.nsform .err::before { content: '! '; font-weight: 700; }
+.nsform .check { display: grid; grid-template-columns: 20px 1fr; gap: .7rem; align-items: start; font-size: .88rem; font-weight: 400; color: var(--slate-text); line-height: 1.5; cursor: pointer; }
+.nsform .check input { width: 18px; height: 18px; margin: .15rem 0 0; accent-color: var(--navy); }
+.nsform .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.nsform .submit { width: 100%; min-height: 56px; font-size: 1rem; margin-top: 1.6rem; }
+.nsform .spinner { display: none; width: 16px; height: 16px; border: 2px solid rgba(247, 249, 252, .35); border-top-color: var(--cloud); border-radius: 50%; animation: ns-spin .8s linear infinite; }
+.nsform .submit.loading .spinner { display: inline-block; }
+@keyframes ns-spin { to { transform: rotate(360deg); } }
+.nsform .form-error { margin-top: 1rem; padding: 1rem 1.2rem; border: 1px solid #B3261E; border-left-width: 3px; background: #FFF8F7; color: #7A1A14; font-size: .92rem; }
+.nsform .privacy { display: grid; grid-template-columns: 16px 1fr; gap: .7rem; margin-top: 1.5rem; padding-top: 1.2rem; border-top: 1px solid var(--line-light); font-size: .82rem; line-height: 1.6; color: var(--slate-text); }
+.nsform .privacy .icon { margin-top: .2rem; color: var(--navy); }
+.nsform .privacy strong { color: var(--navy); }
+.nsform .cf-turnstile { margin-top: 1.2rem; min-height: 65px; }
+@media (max-width: 640px) { .nsform .fields { grid-template-columns: minmax(0, 1fr); } }
+.form-success { display: grid; gap: .4rem; justify-items: start; }
+.form-success:focus { outline: none; }
+.form-success h2, .form-success h3 { font-size: 1.5rem; }

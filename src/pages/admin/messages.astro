@@ -1,0 +1,43 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { env } from 'cloudflare:workers';
+import { getDb } from '../../server/db';
+import { MESSAGE_STATUSES, adminForm, fmtDate } from '../../server/admin';
+
+export const prerender = false;
+const db = await getDb(env);
+
+if (Astro.request.method === 'POST') {
+  const f = await adminForm(Astro.request);
+  const st = String(f?.get('status') ?? '');
+  if (f && MESSAGE_STATUSES.some(([k]) => k === st)) await db.prepare('UPDATE contact_messages SET status = ? WHERE id = ?').bind(st, String(f.get('message_id') ?? '')).run();
+  return Astro.redirect(Astro.url.pathname + Astro.url.search, 303);
+}
+const filter = Astro.url.searchParams.get('status') ?? 'new';
+const valid = MESSAGE_STATUSES.some(([k]) => k === filter);
+const rows = (await (valid
+  ? db.prepare('SELECT * FROM contact_messages WHERE status = ? ORDER BY created_at DESC LIMIT 200').bind(filter)
+  : db.prepare('SELECT * FROM contact_messages ORDER BY created_at DESC LIMIT 200')).all<Record<string, any>>()).results;
+await db.prepare("UPDATE notifications SET read = 1 WHERE type = 'contact' AND read = 0").run();
+---
+<Admin title="Messages" section="messages">
+  <h1>Messages</h1>
+  <p class="sub">Submissions from the contact form. Reply from your own email client.</p>
+  <nav class="afilters" aria-label="Filter">
+    {[...MESSAGE_STATUSES, ['all', 'All']].map(([k, l]) => <a class:list={['abtn', 'sm', { ghost: filter !== k && !(k === 'all' && !valid) }]} href={`?status=${k}`}>{l}</a>)}
+  </nav>
+  {rows.length === 0 ? <div class="panel empty">No messages here.</div> : rows.map((m) => (
+    <article class="panel">
+      <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+        <div><strong>{m.name}</strong> · <a href={`mailto:${m.email}?subject=${encodeURIComponent('Re: your message to Northstar Intelligence')}`}>{m.email}</a>
+          <div class="small muted">{[m.business_name, m.website].filter(Boolean).join(' · ') || 'No business details'} · {fmtDate(m.created_at, true)}</div></div>
+        <form method="post" style="display:flex;gap:.35rem;align-items:start">
+          <input type="hidden" name="message_id" value={m.id} />
+          <select name="status" aria-label="Message status">{MESSAGE_STATUSES.map(([k, l]) => <option value={k} selected={m.status === k}>{l}</option>)}</select>
+          <button class="abtn ghost sm" type="submit">Save</button>
+        </form>
+      </div>
+      <p style="white-space:pre-line;margin:.8rem 0 0;overflow-wrap:anywhere">{m.message}</p>
+    </article>
+  ))}
+</Admin>

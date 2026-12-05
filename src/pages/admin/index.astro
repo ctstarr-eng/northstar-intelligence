@@ -1,0 +1,121 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { env } from 'cloudflare:workers';
+import { getDb } from '../../server/db';
+import { fmtDate, outreachLabel, relTime, scoreBand } from '../../server/admin';
+
+export const prerender = false;
+
+const db = await getDb(env);
+const since30 = new Date(Date.now() - 30 * 86400_000).toISOString();
+const m = await db.prepare(`SELECT
+  (SELECT COUNT(*) FROM audits WHERE status = 'complete') AS completed,
+  (SELECT COUNT(*) FROM audits WHERE status = 'complete' AND created_at >= ?1) AS completed30,
+  (SELECT COUNT(*) FROM audits WHERE status IN ('queued','running')) AS processing,
+  (SELECT COUNT(*) FROM audits WHERE status = 'failed') AS failed,
+  (SELECT COUNT(*) FROM businesses) AS businesses,
+  (SELECT COUNT(*) FROM report_requests) AS requests,
+  (SELECT COUNT(*) FROM report_requests WHERE status = 'new') AS requests_new,
+  (SELECT COUNT(*) FROM businesses WHERE outreach_status IN ('not_contacted','ready') AND last_audited_at IS NOT NULL) AS awaiting,
+  (SELECT COUNT(*) FROM businesses WHERE outreach_status IN ('contacted','responded','interested','not_interested','client')) AS contacted,
+  (SELECT COUNT(*) FROM businesses WHERE outreach_status = 'client') AS clients,
+  (SELECT ROUND(AVG(overall_score)) FROM audits WHERE status = 'complete' AND overall_score IS NOT NULL) AS avg_score,
+  (SELECT COUNT(*) FROM audits WHERE ai_status = 'failed') AS ai_failed,
+  (SELECT COUNT(*) FROM audits WHERE email_status = 'failed') AS email_failed`).bind(since30).first<Record<string, number | null>>();
+
+const recent = (await db.prepare(`SELECT a.id, a.status, a.overall_score, a.created_at, a.requested_url, a.business_id, b.name, b.domain, b.outreach_status
+  FROM audits a JOIN businesses b ON b.id = a.business_id ORDER BY a.created_at DESC LIMIT 10`).all<Record<string, any>>()).results;
+const requests = (await db.prepare(`SELECT r.id, r.name, r.business_name, r.email, r.created_at, r.business_id FROM report_requests r WHERE r.status = 'new' ORDER BY r.created_at DESC LIMIT 6`).all<Record<string, any>>()).results;
+const followUps = (await db.prepare(`SELECT e.business_id, e.follow_up_date, e.follow_up_notes, b.name, b.domain FROM outreach_events e JOIN businesses b ON b.id = e.business_id
+  WHERE e.follow_up_date IS NOT NULL AND e.follow_up_date <= ?1 AND e.created_at = (SELECT MAX(created_at) FROM outreach_events x WHERE x.business_id = e.business_id)
+  ORDER BY e.follow_up_date LIMIT 8`).bind(new Date(Date.now() + 7 * 86400_000).toISOString().slice(0, 10)).all<Record<string, any>>()).results;
+const notes = (await db.prepare('SELECT id, type, title, body, business_id, read, created_at FROM notifications ORDER BY created_at DESC LIMIT 8').all<Record<string, any>>()).results;
+const integrations = [
+  { name: 'Gemini (AI summaries)', ok: !!env.GEMINI_API_KEY, need: 'GEMINI_API_KEY secret' },
+  { name: 'Resend (emails)', ok: !!env.RESEND_API_KEY && !!env.EMAIL_FROM, need: 'RESEND_API_KEY secret and EMAIL_FROM variable' },
+  { name: 'Admin notification email', ok: !!env.ADMIN_NOTIFY_EMAIL, need: 'ADMIN_NOTIFY_EMAIL variable' },
+  { name: 'Turnstile (bot protection)', ok: !!env.TURNSTILE_SECRET_KEY, need: 'TURNSTILE_SECRET_KEY secret + PUBLIC_TURNSTILE_SITE_KEY at build' },
+  { name: 'PageSpeed (performance)', ok: !!env.PAGESPEED_API_KEY, need: 'PAGESPEED_API_KEY secret' },
+];
+const today = new Date().toISOString().slice(0, 10);
+---
+<Admin title="Overview" section="overview">
+  <h1>Overview</h1>
+  <p class="sub">Activity from the free audit tool and outreach pipeline.</p>
+
+  <div class="metrics">
+    <a class="metric" href="/admin/prospects?status=complete"><small>Audits completed</small><b>{m?.completed ?? 0}</b><small>{m?.completed30 ?? 0} in last 30 days</small></a>
+    <div class="metric"><small>Processing now</small><b>{m?.processing ?? 0}</b><small>{m?.failed ?? 0} failed all-time</small></div>
+    <a class="metric" href="/admin/prospects"><small>Businesses</small><b>{m?.businesses ?? 0}</b><small>Avg. score {m?.avg_score ?? '–'}</small></a>
+    <a class="metric" href="/admin/requests"><small>Report requests</small><b>{m?.requests ?? 0}</b><small>{m?.requests_new ?? 0} new</small></a>
+    <a class="metric" href="/admin/prospects?outreach=awaiting"><small>Awaiting outreach</small><b>{m?.awaiting ?? 0}</b><small>Not contacted / ready</small></a>
+    <a class="metric" href="/admin/prospects?outreach=contacted_any"><small>Contacted</small><b>{m?.contacted ?? 0}</b><small>{m?.clients ?? 0} became clients</small></a>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <section class="panel">
+        <h2>Latest audits</h2>
+        {recent.length === 0 ? <p class="empty">No audits yet. They appear here as soon as someone runs the free audit.</p> : (
+          <div class="tbl-wrap" style="border:0">
+            <table class="tbl">
+              <thead><tr><th>Business</th><th class="num">Score</th><th>Status</th><th>Outreach</th><th>When</th></tr></thead>
+              <tbody>
+                {recent.map((r) => (
+                  <tr>
+                    <td><a class="row-link" href={`/admin/business/${r.business_id}`}>{r.name ?? r.domain}</a><div class="muted small">{r.domain}</div></td>
+                    <td class="num"><span class={`score ${scoreBand(r.overall_score)}`}>{r.overall_score ?? '–'}</span></td>
+                    <td>{r.status === 'complete' ? <span class="muted">Complete</span> : <span class={`pill st-${r.status}`}>{r.status}</span>}</td>
+                    <td><span class={`pill s-${r.outreach_status}`}>{outreachLabel(r.outreach_status)}</span></td>
+                    <td class="nowrap muted">{relTime(r.created_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+      <section class="panel">
+        <h2>New report requests</h2>
+        {requests.length === 0 ? <p class="muted small">No new requests.</p> : (
+          <ul class="feed">
+            {requests.map((r) => (
+              <li class="unread"><span class="dot" /><div><a class="t" href={`/admin/business/${r.business_id}`}>{r.business_name}</a><div class="b">{r.name} · {r.email}</div></div><span class="muted small nowrap">{relTime(r.created_at)}</span></li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+    <div>
+      <section class="panel">
+        <h2>Follow-ups due (next 7 days)</h2>
+        {followUps.length === 0 ? <p class="muted small">Nothing scheduled.</p> : (
+          <ul class="feed">
+            {followUps.map((f) => (
+              <li class={f.follow_up_date <= today ? 'unread' : ''}><span class="dot" /><div><a class="t" href={`/admin/business/${f.business_id}`}>{f.name ?? f.domain}</a>{f.follow_up_notes && <div class="b">{f.follow_up_notes}</div>}</div><span class="small nowrap">{fmtDate(f.follow_up_date)}</span></li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section class="panel">
+        <h2 style="display:flex;justify-content:space-between;align-items:baseline">Notifications <a class="small" href="/admin/notifications">View all</a></h2>
+        {notes.length === 0 ? <p class="muted small">No notifications yet.</p> : (
+          <ul class="feed">
+            {notes.map((n) => (
+              <li class={n.read ? '' : 'unread'}><span class="dot" /><div>{n.business_id ? <a class="t" href={`/admin/business/${n.business_id}`}>{n.title}</a> : <a class="t" href={n.type === 'contact' ? '/admin/messages' : '/admin/notifications'}>{n.title}</a>}{n.body && <div class="b">{n.body}</div>}</div><span class="muted small nowrap">{relTime(n.created_at)}</span></li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section class="panel">
+        <h2>Integrations</h2>
+        <ul class="feed">
+          {integrations.map((i) => (
+            <li><span class="dot" style={i.ok ? 'background:#2E8B57' : 'background:#D0A040'} /><div><span class="t">{i.name}</span>{!i.ok && <div class="b">Not configured. Needs {i.need}.</div>}</div><span class="small">{i.ok ? 'On' : 'Off'}</span></li>
+          ))}
+        </ul>
+        {(m?.ai_failed || m?.email_failed) ? <p class="small muted" style="margin-top:.8rem">{m?.ai_failed ?? 0} AI summary failures and {m?.email_failed ?? 0} email failures recorded. Details are on each business page.</p> : null}
+      </section>
+    </div>
+  </div>
+</Admin>

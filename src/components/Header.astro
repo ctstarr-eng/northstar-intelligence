@@ -18,7 +18,7 @@ const isActive = (href: string) => path === `/${href}` || path.startsWith(`/${hr
           <li><a href={url(item.href)} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a></li>
         ))}
       </ul>
-      <a class="btn btn-primary nav-cta" href={url('contact')} aria-current={isActive('contact') ? 'page' : undefined}>Free Audit</a>
+      <a class="btn btn-primary nav-cta" href={url('audit')} aria-current={isActive('audit') ? 'page' : undefined}>Free Audit</a>
     </nav>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
       <span class="sr-only" data-menu-label>Open menu</span>
@@ -34,7 +34,7 @@ const isActive = (href: string) => path === `/${href}` || path.startsWith(`/${hr
           <li><a href={url(item.href)} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}<Icon name="arrow" size={20} /></a></li>
         ))}
       </ul>
-      <a class="btn btn-primary" href={url('contact')}>Request a Free AI Search Audit <Icon name="arrow" /></a>
+      <a class="btn btn-primary" href={url('audit')}>Run a Free AI Search Audit <Icon name="arrow" /></a>
     </nav>
   </div>
 </header>

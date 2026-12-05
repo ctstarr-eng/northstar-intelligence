@@ -1,0 +1,160 @@
+---
+// Searchable, filterable list of every business that has run an audit.
+import Admin from '../../layouts/Admin.astro';
+import { env } from 'cloudflare:workers';
+import { getDb } from '../../server/db';
+import { OUTREACH_IDS, OUTREACH_STATUSES, fmtDate, outreachLabel, scoreBand } from '../../server/admin';
+
+export const prerender = false;
+
+const p = Astro.url.searchParams;
+const q = (p.get('q') ?? '').trim().slice(0, 100);
+const outreach = p.get('outreach') ?? '';
+const band = p.get('band') ?? '';
+const status = p.get('status') ?? '';
+const requested = p.get('requested') === '1';
+const consent = p.get('consent') === '1';
+const SORTS: Record<string, string> = {
+  recent: 'COALESCE(b.last_audited_at, b.first_seen_at) DESC',
+  oldest: 'COALESCE(b.last_audited_at, b.first_seen_at) ASC',
+  score_asc: 'a.overall_score IS NULL, a.overall_score ASC',
+  score_desc: 'a.overall_score IS NULL, a.overall_score DESC',
+  name: "LOWER(COALESCE(b.name, b.domain)) ASC",
+  outreach: `CASE b.outreach_status ${OUTREACH_IDS.map((id, i) => `WHEN '${id}' THEN ${i}`).join(' ')} END, COALESCE(b.last_audited_at, b.first_seen_at) DESC`,
+};
+const sort = SORTS[p.get('sort') ?? ''] ? p.get('sort')! : 'recent';
+const page = Math.max(1, Math.min(10_000, Number(p.get('page')) || 1));
+const PER = 50;
+
+const where: string[] = [];
+const args: (string | number)[] = [];
+if (q) { where.push("(b.domain LIKE ? ESCAPE '\\' OR b.name LIKE ? ESCAPE '\\' OR b.contact_email LIKE ? ESCAPE '\\')"); const like = `%${q.replace(/[\\%_]/g, (c) => '\\' + c)}%`; args.push(like, like, like); }
+if (OUTREACH_IDS.includes(outreach)) { where.push('b.outreach_status = ?'); args.push(outreach); }
+else if (outreach === 'awaiting') where.push("b.outreach_status IN ('not_contacted','ready')");
+else if (outreach === 'contacted_any') where.push("b.outreach_status IN ('contacted','responded','interested','not_interested','client')");
+if (band === 'low') where.push('a.overall_score < 50');
+else if (band === 'fair') where.push('a.overall_score >= 50 AND a.overall_score < 75');
+else if (band === 'good') where.push('a.overall_score >= 75');
+if (['complete', 'failed', 'running'].includes(status)) { where.push(status === 'running' ? "a.status IN ('queued','running')" : 'a.status = ?'); if (status !== 'running') args.push(status); }
+if (requested) where.push('b.report_requested = 1');
+if (consent) where.push('b.marketing_consent = 1');
+
+const from = `FROM businesses b LEFT JOIN audits a ON a.id = (SELECT id FROM audits WHERE business_id = b.id ORDER BY created_at DESC LIMIT 1)
+  ${where.length ? 'WHERE ' + where.join(' AND ') : ''}`;
+const db = await getDb(env);
+const isCsv = p.get('format') === 'csv';
+const rows = (await db.prepare(`SELECT b.id, b.domain, b.name, b.contact_email, b.marketing_consent, b.outreach_status, b.report_requested, b.first_seen_at, b.last_audited_at,
+  a.status AS audit_status, a.overall_score, a.score_technical, a.score_content, a.score_authority, a.score_ai_visibility, a.score_competitive, a.public_token,
+  (SELECT COUNT(*) FROM audits x WHERE x.business_id = b.id) AS audit_count
+  ${from} ORDER BY ${SORTS[sort]} LIMIT ? OFFSET ?`).bind(...args, isCsv ? 5000 : PER, isCsv ? 0 : (page - 1) * PER).all<Record<string, any>>()).results;
+
+if (isCsv) {
+  // Prefix cells that a spreadsheet would treat as formulas.
+  const cell = (v: unknown) => { let s = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
+  const head = ['Business', 'Domain', 'Email', 'Marketing consent', 'Outreach status', 'Report requested', 'Overall', 'Technical', 'Content', 'Authority', 'AI readiness', 'Positioning', 'Last audited', 'Report URL'];
+  const lines = rows.map((r) => [r.name ?? '', r.domain, r.contact_email, r.marketing_consent ? 'yes' : 'no', outreachLabel(r.outreach_status), r.report_requested ? 'yes' : 'no',
+    r.overall_score, r.score_technical, r.score_content, r.score_authority, r.score_ai_visibility, r.score_competitive, r.last_audited_at,
+    r.public_token ? new URL(`/report/${r.public_token}`, Astro.url).toString() : ''].map(cell).join(','));
+  return new Response([head.map(cell).join(','), ...lines].join('\r\n'), { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="northstar-prospects-${new Date().toISOString().slice(0, 10)}.csv"`, 'Cache-Control': 'no-store' } });
+}
+
+const total = (await db.prepare(`SELECT COUNT(*) AS n ${from}`).bind(...args).first<{ n: number }>())?.n ?? 0;
+const pages = Math.max(1, Math.ceil(total / PER));
+const link = (over: Record<string, string | null>) => {
+  const u = new URLSearchParams(p); u.delete('page');
+  for (const [k, v] of Object.entries(over)) v === null || v === '' ? u.delete(k) : u.set(k, v);
+  const s = u.toString(); return `/admin/prospects${s ? '?' + s : ''}`;
+};
+const sortLink = (asc: string, desc: string) => link({ sort: sort === desc ? asc : desc });
+const filtered = !!(q || outreach || band || status || requested || consent);
+---
+<Admin title="Prospects" section="prospects">
+  <h1>Prospects</h1>
+  <p class="sub">{total} {total === 1 ? 'business' : 'businesses'}{filtered ? ' match these filters' : ' in total'}. Scores are from each business's most recent audit.</p>
+
+  <form class="afilters" method="get">
+    <label>Search<input type="search" name="q" value={q} placeholder="Name, domain or email" /></label>
+    <label>Outreach
+      <select name="outreach">
+        <option value="">Any</option>
+        <option value="awaiting" selected={outreach === 'awaiting'}>Awaiting outreach</option>
+        <option value="contacted_any" selected={outreach === 'contacted_any'}>Contacted (any stage)</option>
+        {OUTREACH_STATUSES.map(([id, label]) => <option value={id} selected={outreach === id}>{label}</option>)}
+      </select>
+    </label>
+    <label>Score
+      <select name="band">
+        <option value="">Any</option>
+        <option value="low" selected={band === 'low'}>Below 50</option>
+        <option value="fair" selected={band === 'fair'}>50–74</option>
+        <option value="good" selected={band === 'good'}>75+</option>
+      </select>
+    </label>
+    <label>Audit
+      <select name="status">
+        <option value="">Any</option>
+        <option value="complete" selected={status === 'complete'}>Complete</option>
+        <option value="running" selected={status === 'running'}>Processing</option>
+        <option value="failed" selected={status === 'failed'}>Failed</option>
+      </select>
+    </label>
+    <label>Sort
+      <select name="sort">
+        <option value="recent" selected={sort === 'recent'}>Most recent</option>
+        <option value="oldest" selected={sort === 'oldest'}>Oldest</option>
+        <option value="score_asc" selected={sort === 'score_asc'}>Lowest score</option>
+        <option value="score_desc" selected={sort === 'score_desc'}>Highest score</option>
+        <option value="name" selected={sort === 'name'}>Name</option>
+        <option value="outreach" selected={sort === 'outreach'}>Outreach status</option>
+      </select>
+    </label>
+    <label style="flex-direction:row;display:flex;gap:.35rem;align-items:center;padding-bottom:.55rem"><input type="checkbox" name="requested" value="1" checked={requested} /> Requested report</label>
+    <label style="flex-direction:row;display:flex;gap:.35rem;align-items:center;padding-bottom:.55rem"><input type="checkbox" name="consent" value="1" checked={consent} /> Marketing consent</label>
+    <button class="abtn" type="submit">Apply</button>
+    {filtered && <a class="abtn ghost" href="/admin/prospects">Clear</a>}
+    <a class="abtn ghost" href={link({ format: 'csv' })} style="margin-left:auto">Export CSV</a>
+  </form>
+
+  {rows.length === 0 ? <div class="panel empty">{filtered ? 'No businesses match these filters.' : 'No audits have been run yet.'}</div> : (
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th><a href={sortLink('name', 'name')} aria-current={sort === 'name' ? 'true' : undefined}>Business</a></th>
+            <th>Email</th>
+            <th class="num"><a href={sortLink('score_desc', 'score_asc')} aria-current={sort.startsWith('score') ? 'true' : undefined}>Overall {sort === 'score_asc' ? '↑' : sort === 'score_desc' ? '↓' : ''}</a></th>
+            <th class="num" title="Technical">Tech</th><th class="num" title="Content">Cont</th><th class="num" title="Authority">Auth</th><th class="num" title="AI Search Readiness">AI</th><th class="num" title="Competitive Positioning">Pos</th>
+            <th><a href={link({ sort: 'outreach' })} aria-current={sort === 'outreach' ? 'true' : undefined}>Outreach</a></th>
+            <th><a href={sortLink('oldest', 'recent')} aria-current={sort === 'recent' || sort === 'oldest' ? 'true' : undefined}>Audited {sort === 'oldest' ? '↑' : sort === 'recent' ? '↓' : ''}</a></th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr>
+              <td>
+                <a class="row-link" href={`/admin/business/${r.id}`}>{r.name ?? r.domain}</a>
+                <div class="muted small">{r.domain}{r.audit_count > 1 && ` · ${r.audit_count} audits`}</div>
+                {(r.report_requested || r.audit_status !== 'complete') && <div style="margin-top:.25rem;display:flex;gap:.3rem;flex-wrap:wrap">
+                  {r.report_requested ? <span class="pill flag">Report requested</span> : null}
+                  {r.audit_status && r.audit_status !== 'complete' ? <span class={`pill st-${r.audit_status}`}>{r.audit_status}</span> : null}
+                </div>}
+              </td>
+              <td class="small"><div class="trunc">{r.contact_email ?? '–'}</div>{r.marketing_consent ? <div class="muted">Opted in to updates</div> : null}</td>
+              <td class="num"><span class={`score ${scoreBand(r.overall_score)}`}>{r.overall_score ?? '–'}</span></td>
+              {[r.score_technical, r.score_content, r.score_authority, r.score_ai_visibility, r.score_competitive].map((s) => <td class="num muted">{s ?? '–'}</td>)}
+              <td><span class={`pill s-${r.outreach_status}`}>{outreachLabel(r.outreach_status)}</span></td>
+              <td class="nowrap small">{fmtDate(r.last_audited_at ?? r.first_seen_at)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+  {pages > 1 && (
+    <nav class="pager" aria-label="Pages">
+      {page > 1 && <a class="abtn ghost sm" href={`${link({})}${link({}).includes('?') ? '&' : '?'}page=${page - 1}`}>← Previous</a>}
+      <span class="muted">Page {page} of {pages}</span>
+      {page < pages && <a class="abtn ghost sm" href={`${link({})}${link({}).includes('?') ? '&' : '?'}page=${page + 1}`}>Next →</a>}
+    </nav>
+  )}
+</Admin>

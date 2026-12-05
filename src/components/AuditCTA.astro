@@ -8,7 +8,7 @@ interface Props { title?: string; text?: string; button?: string; }
 const {
   title = 'Is Your Business Ready for the Future of Search?',
   text = 'Discover opportunities to strengthen your website’s visibility across AI-powered and traditional search.',
-  button = 'Request Your Free Audit',
+  button = 'Run Your Free Audit',
 } = Astro.props;
 ---
 <section class="audit-cta on-dark" aria-labelledby="audit-cta-title">
@@ -30,7 +30,7 @@ const {
     <RevealText id="audit-cta-title" text={title} />
     <p class="lead">{text}</p>
     <div class="btn-row">
-      <a class="btn btn-primary" href={url('contact')}>{button} <Icon name="arrow" /></a>
+      <a class="btn btn-primary" href={url('audit')}>{button} <Icon name="arrow" /></a>
     </div>
     <p class="note">A complimentary initial assessment. No obligation.</p>
   </div>

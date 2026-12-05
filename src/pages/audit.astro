@@ -1,0 +1,172 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Sky from '../components/Sky.astro';
+import RevealText from '../components/RevealText.astro';
+import Turnstile from '../components/Turnstile.astro';
+import { CATEGORIES } from '../server/rubric';
+import '../styles/forms.css';
+---
+<Base title="Free AI Search Audit" description="Run a free preliminary assessment of your website. In about a minute, see how your site scores on technical foundation, content, authority, AI search readiness and positioning, plus the three biggest opportunities.">
+  <section class="hero on-dark">
+    <Sky density={0.85} />
+    <div class="container hero-grid">
+      <div class="copy">
+        <span class="eyebrow">Free preliminary audit</span>
+        <RevealText as="h1" text="See your website the way search engines and AI see it." />
+        <p class="lead">Enter your website and email. We review your publicly accessible pages, run more than fifty automated checks, and show you a scored preliminary report, usually in about a minute.</p>
+        <ul class="facts" aria-label="At a glance">
+          <li><span class="num">5</span><span>scored categories</span></li>
+          <li><span class="num">50+</span><span>automated checks</span></li>
+          <li><span class="num">~1</span><span>minute to results</span></li>
+        </ul>
+      </div>
+
+      <div class="card" data-reveal>
+        <form class="nsform" id="audit-form" novalidate>
+          <h2 class="card-title">Start your assessment</h2>
+          <div class="fields">
+            <div class="field full">
+              <label for="website">Website address</label>
+              <input id="website" name="website" type="text" inputmode="url" autocomplete="url" placeholder="yourbusiness.com" required maxlength="300" aria-describedby="website-err" />
+              <p class="err" data-err-for="website" id="website-err" hidden></p>
+            </div>
+            <div class="field full">
+              <label for="email">Email for your results</label>
+              <input id="email" name="email" type="email" autocomplete="email" placeholder="you@yourbusiness.com" required maxlength="254" aria-describedby="email-err" />
+              <p class="err" data-err-for="email" id="email-err" hidden></p>
+            </div>
+            <div class="field full">
+              <label class="check"><input type="checkbox" name="marketing_consent" value="yes" /><span>Optional: Northstar may occasionally email me about AI search and our services. Unsubscribe any time.</span></label>
+            </div>
+            <div class="hp" aria-hidden="true"><label for="cwc">Leave empty</label><input id="cwc" name="company_website_confirm" tabindex="-1" autocomplete="off" /></div>
+          </div>
+          <Turnstile />
+          <button class="btn btn-primary submit" type="submit"><span data-label>Run my free audit</span><Icon name="arrow" /><span class="spinner" aria-hidden="true"></span></button>
+          <div class="form-error" role="alert" hidden data-error></div>
+          <p class="privacy"><Icon name="lock" size={16} /><span><strong>Privacy.</strong> We use your email to send your results and, if you ticked the box, occasional updates. We only review pages anyone can visit, and we never sell your information. Website text (never your email) is processed by Google’s Gemini AI to write the summary. <a href="/privacy">Privacy details</a>.</span></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="section-tight on-white how" aria-labelledby="how-title">
+    <div class="container">
+      <RevealText as="h2" id="how-title" text="How it works" />
+      <ol class="steps">
+        {[
+          ['Enter your website', 'Add your address and the email where your results should go. No phone number, no account.'],
+          ['We read your public pages', 'Our crawler respects robots.txt and reviews up to ten publicly accessible pages, plus your sitemap and site files.'],
+          ['Fixed rules score the evidence', 'More than fifty automated checks across five equally weighted categories. Anything we could not test is excluded, not scored as zero.'],
+          ['AI explains the findings', 'Google Gemini turns the rubric results into a plain-language summary. It never sets or changes a score.'],
+          ['You get your report', 'A private link with your overall score, five category scores and the three biggest opportunities, also sent by email.'],
+        ].map(([t, d], i) => (
+          <li data-reveal style={`--d:${i * 80}ms`}>
+            <span class="step-n">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{t}</h3>
+            <p>{d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section on-cloud">
+    <div class="container review">
+      <div class="review-head">
+        <RevealText as="h2" text="What the preliminary audit reviews" />
+        <p class="muted">Every score comes from deterministic checks of real evidence on your site. AI is used only to explain the findings in plain language. It never sets the numbers.</p>
+      </div>
+      <ol class="cats">
+        {CATEGORIES.map((c, i) => (
+          <li data-reveal style={`--d:${i * 70}ms`}>
+            <span class="idx">0{i + 1}</span>
+            <div><h3>{c.label}</h3><p>{c.description}</p></div>
+            <span class="w">20%</span>
+          </li>
+        ))}
+      </ol>
+      <div class="scope" data-reveal>
+        <h3>What it is, and isn’t</h3>
+        <p>This is an automated <strong>initial assessment</strong> of up to ten publicly accessible pages. It is not a complete technical crawl, it does not test whether you currently appear in ChatGPT, Gemini or other AI platforms, and it does not check external reviews or competitors. Anything we could not test is marked “not tested” rather than scored. A comprehensive analysis covers those areas in depth.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { postJson, setBusy, setFieldErrors, showFormError, val, looksLikeEmail, looksLikeDomain, turnstileToken } from '../scripts/forms';
+  const form = document.getElementById('audit-form') as HTMLFormElement;
+  const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+  const errBox = form.querySelector<HTMLElement>('[data-error]')!;
+  let busy = false;
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    showFormError(errBox, null);
+    const errors: Record<string, string> = {};
+    if (!looksLikeDomain(val(form, 'website'))) errors.website = 'Enter your website address, such as yourbusiness.com.';
+    if (!looksLikeEmail(val(form, 'email'))) errors.email = 'Enter a valid email address.';
+    setFieldErrors(form, errors);
+    if (Object.keys(errors).length) return;
+
+    busy = true; setBusy(btn, true, 'Starting your audit…');
+    const r = await postJson<{ token?: string }>('/api/audit', {
+      website: val(form, 'website'), email: val(form, 'email'),
+      marketing_consent: (form.elements.namedItem('marketing_consent') as HTMLInputElement).checked,
+      company_website_confirm: val(form, 'company_website_confirm'), turnstile: turnstileToken(form),
+    });
+    if (r.ok && r.body.token) { location.href = `/report/${r.body.token}`; return; }
+    busy = false; setBusy(btn, false, '');
+    if (r.body.fieldErrors) setFieldErrors(form, r.body.fieldErrors);
+    showFormError(errBox, r.body.error ?? 'Something went wrong. Please try again.');
+    (window as any).turnstile?.reset?.();
+  });
+</script>
+
+<style>
+  .hero { position: relative; overflow: hidden; padding-block: clamp(3.5rem, 8vw, 6rem); }
+  .hero-grid { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  .copy :global(h1) { font-size: clamp(2.2rem, 4.6vw, 3.5rem); max-width: 16ch; }
+  .lead { max-width: 52ch; }
+  .facts { list-style: none; margin: 2.2rem 0 0; padding: 1.4rem 0 0; display: flex; gap: clamp(1.5rem, 4vw, 3rem); border-top: 1px solid var(--line-dark); }
+  .facts li { display: grid; gap: .2rem; }
+  .facts .num { font: 600 clamp(1.6rem, 3vw, 2.1rem)/1 var(--font-head); color: var(--cloud); }
+  .facts li span:last-child { font: 500 .72rem var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--silver); }
+  .card { background: var(--white); border-top: 3px solid var(--ice); padding: clamp(1.5rem, 4vw, 2.5rem); box-shadow: 0 50px 100px -50px rgba(0, 0, 0, .7); color: var(--navy); }
+  .card-title { font-size: 1.35rem; margin-bottom: 1.4rem; color: var(--navy); }
+  @media (max-width: 900px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } }
+
+  .review { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+  .review-head { position: sticky; top: calc(var(--header-h) + 2rem); }
+  .review-head p { margin-top: 1rem; max-width: 42ch; }
+  .cats { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-light); }
+  .cats li { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; gap: 1rem; padding: 1.4rem 0; border-bottom: 1px solid var(--line-light); align-items: baseline; transition-delay: var(--d); }
+  .cats .idx, .cats .w { font: 500 .78rem var(--font-display); letter-spacing: .1em; color: var(--slate-text); }
+  .cats h3 { font-size: 1.15rem; margin-bottom: .3rem; }
+  .cats p { margin: 0; font-size: .95rem; color: var(--slate-text); }
+  .scope { grid-column: 2; background: var(--navy); color: var(--silver); padding: 1.6rem 1.8rem; }
+  .scope h3 { color: var(--cloud); font-size: 1.05rem; margin-bottom: .6rem; }
+  .scope p { margin: 0; font-size: .93rem; line-height: 1.65; }
+  .scope strong { color: var(--cloud); }
+  @media (max-width: 900px) { .review { grid-template-columns: minmax(0, 1fr); } .review-head { position: static; } .scope { grid-column: auto; } }
+
+  .how h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin-bottom: 2rem; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; counter-reset: s; position: relative; }
+  .steps li { position: relative; padding: 2.2rem 1.4rem 0 0; transition-delay: var(--d); }
+  .steps li::before { content: ''; position: absolute; top: .55rem; left: 0; right: 0; height: 1px; background: var(--line-light-strong); }
+  .steps li::after { content: ''; position: absolute; top: .3rem; left: 0; width: 9px; height: 9px; background: var(--white); border: 2px solid var(--navy); transform: rotate(45deg); }
+  .steps li:last-child::before { right: 50%; }
+  .step-n { font: 500 .72rem var(--font-display); letter-spacing: .14em; color: var(--slate-text); }
+  .steps h3 { font-size: 1.05rem; margin: .35rem 0 .45rem; }
+  .steps p { font-size: .9rem; color: var(--slate-text); margin: 0; }
+  @media (max-width: 900px) {
+    .steps { grid-template-columns: minmax(0, 1fr); }
+    .steps li { padding: 0 0 1.6rem 2rem; }
+    .steps li::before { top: .5rem; bottom: 0; left: .3rem; right: auto; width: 1px; height: auto; }
+    .steps li:last-child::before { display: none; }
+    .steps li::after { top: .3rem; }
+  }
+</style>

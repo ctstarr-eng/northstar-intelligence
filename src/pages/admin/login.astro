@@ -1,0 +1,96 @@
+---
+// Admin sign-in. No registration: admins are created with `npm run admin:create`.
+import '@fontsource-variable/inter';
+import '@fontsource-variable/manrope';
+import '../../styles/global.css';
+import StarMark from '../../components/StarMark.astro';
+import { env } from 'cloudflare:workers';
+import { getDb } from '../../server/db';
+import { createSession, getAdmin, sessionCookie, verifyPassword, ITERATIONS } from '../../server/auth';
+import { adminForm, safeNext } from '../../server/admin';
+import { allow } from '../../server/ratelimit';
+import { cleanText, ipHash } from '../../server/util';
+
+export const prerender = false;
+
+const next = safeNext(Astro.url.searchParams.get('next'));
+const secure = Astro.url.protocol === 'https:';
+let error = '';
+let emailValue = '';
+
+if (Astro.request.method === 'GET' && (await getAdmin(env, Astro.request).catch(() => null))) return Astro.redirect(next, 302);
+
+if (Astro.request.method === 'POST') {
+  const form = await adminForm(Astro.request);
+  if (!form) {
+    error = 'Invalid request. Please reload the page and try again.';
+  } else {
+    const email = cleanText(form.get('email'), 254).toLowerCase();
+    const password = typeof form.get('password') === 'string' ? (form.get('password') as string).slice(0, 512) : '';
+    emailValue = email;
+    const db = await getDb(env);
+    const ip = await ipHash(Astro.request, env);
+    // Throttle by IP and by account to slow down password guessing.
+    const ok = await allow(db, [[`login:ip:${ip}`, 900, 10], [`login:acct:${email}`, 3600, 15]]);
+    if (!ok) {
+      error = 'Too many sign-in attempts. Please wait a while and try again.';
+    } else {
+      const row = email ? await db.prepare('SELECT id, password_hash FROM admins WHERE email = ?').bind(email).first<{ id: string; password_hash: string }>() : null;
+      // Verify against a dummy hash when the account does not exist so timing does not reveal valid emails.
+      const valid = await verifyPassword(password, row?.password_hash ?? `pbkdf2-sha256$${ITERATIONS}$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=`);
+      if (row && valid && password) {
+        const token = await createSession(env, row.id);
+        return new Response(null, { status: 303, headers: { Location: next, 'Set-Cookie': sessionCookie(token, secure) } });
+      }
+      error = 'That email and password combination was not recognized.';
+    }
+  }
+  if (error.startsWith('Too many')) Astro.response.status = 429;
+}
+const loggedOut = Astro.url.searchParams.has('signed_out');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Sign in · Northstar admin</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="card">
+        <div class="brand"><StarMark size={30} tone="dark" /><span>Northstar <em>Admin</em></span></div>
+        <h1>Sign in</h1>
+        {loggedOut && !error && <p class="note">You have been signed out.</p>}
+        {error && <p class="err" role="alert">{error}</p>}
+        <form method="post">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="username" required value={emailValue} autofocus={!emailValue} />
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required autofocus={!!emailValue} />
+          <button type="submit">Sign in</button>
+        </form>
+        <p class="foot">Private area. Accounts are created by the site owner.</p>
+      </div>
+    </main>
+  </body>
+</html>
+<style>
+  body { background: var(--navy); min-height: 100vh; }
+  .wrap { min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; }
+  .card { background: var(--white); width: min(100%, 380px); padding: 2rem 1.75rem; border-top: 3px solid var(--ice); }
+  .brand { display: flex; align-items: center; gap: .55rem; font: 600 .95rem var(--font-head); color: var(--navy); margin-bottom: 1.5rem; }
+  .brand em { font-style: normal; color: var(--slate-text); font-weight: 500; }
+  h1 { font-size: 1.5rem; margin-bottom: 1rem; }
+  form { display: grid; gap: .35rem; }
+  label { font-size: .82rem; color: var(--slate-text); margin-top: .5rem; }
+  input { border: 1px solid var(--line-light-strong); padding: .65rem .7rem; font-size: 1rem; border-radius: 2px; }
+  input:focus-visible { outline: 2px solid var(--ice); outline-offset: 1px; border-color: var(--navy); }
+  button { margin-top: 1.1rem; background: var(--navy); color: var(--white); border: 0; padding: .75rem; font-weight: 600; cursor: pointer; border-radius: 2px; }
+  button:hover { background: var(--deep); }
+  .err { background: #FBEAE8; border-left: 3px solid #B23A32; padding: .6rem .8rem; font-size: .88rem; }
+  .note { background: #EAF6EF; border-left: 3px solid #2E8B57; padding: .6rem .8rem; font-size: .88rem; }
+  .foot { margin-top: 1.4rem; font-size: .78rem; color: var(--slate-text); }
+</style>
