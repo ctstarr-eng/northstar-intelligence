@@ -5,7 +5,10 @@ import StarMark from '../components/StarMark.astro';
 import Sky from '../components/Sky.astro';
 import RevealText from '../components/RevealText.astro';
 import AuditCTA from '../components/AuditCTA.astro';
-import HeroConsole from '../components/home/HeroConsole.astro';
+import HeroSignals from '../components/home/HeroSignals.astro';
+import ThreeMeasures from '../components/home/ThreeMeasures.astro';
+import SampleAudit from '../components/home/SampleAudit.astro';
+import AuditComparison from '../components/AuditComparison.astro';
 import SearchShift from '../components/home/SearchShift.astro';
 import ServiceArt from '../components/home/ServiceArt.astro';
 import IndustryMap from '../components/home/IndustryMap.astro';
@@ -22,33 +25,23 @@ const reasons = [
   { t: 'Built for the long term', d: 'Durable fundamentals rather than short-term tricks, so your information stays accurate as platforms change.' },
 ];
 ---
-<Base description="Northstar Intelligence helps businesses strengthen their visibility and credibility across AI-powered and traditional search, including ChatGPT, Google AI Overviews, Perplexity, and Google Search.">
+<Base description="Northstar Intelligence helps businesses improve how they are understood and discovered in AI-powered and traditional search. Start with a free AI search audit.">
   <!-- HERO -->
   <section class="hero on-dark" aria-labelledby="hero-title">
     <Sky density={1.1} />
     <div class="nebula" aria-hidden="true"></div>
-    <div class="hero-art" aria-hidden="true" data-parallax>
-      <svg class="orbits" viewBox="0 0 600 600" focusable="false">
-        <g class="spin-slow"><ellipse cx="300" cy="300" rx="285" ry="112" transform="rotate(-18 300 300)" /><circle cx="35" cy="375" r="3.5" class="sat" /></g>
-        <circle cx="300" cy="300" r="210" class="dash" />
-        <g class="spin-rev"><ellipse cx="300" cy="300" rx="150" ry="58" transform="rotate(28 300 300)" /><circle cx="432" cy="370" r="2.5" class="sat" /></g>
-      </svg>
-      <div class="glow"></div>
-      <StarMark size={220} class="big-star" />
-    </div>
-
     <div class="container hero-grid">
       <div class="hero-copy">
-        <p class="kicker" data-reveal><StarMark size={14} /> AI Search Optimization</p>
-        <RevealText as="h1" id="hero-title" text="A Clearer Path Through the Digital Universe." />
-        <p class="lead" data-reveal style="--d:.45s">Northstar Intelligence helps businesses strengthen their visibility and credibility across AI-powered and traditional search.</p>
+        <p class="kicker" data-reveal><StarMark size={14} /> A Clearer Path Through the Digital Universe.</p>
+        <RevealText as="h1" id="hero-title" text="Be the Business Customers Find in AI Search." />
+        <p class="lead" data-reveal style="--d:.45s">Northstar Intelligence helps businesses improve how they are understood, represented, and discovered across AI-powered search engines and traditional search.</p>
         <div class="btn-row" data-reveal style="--d:.55s">
           <a class="btn btn-primary" href={url('audit')}>Run a Free AI Search Audit <Icon name="arrow" /></a>
           <a class="btn btn-outline" href={url('services')}>Explore Our Services</a>
         </div>
       </div>
-      <div class="hero-console" data-reveal style="--d:.35s">
-        <HeroConsole />
+      <div class="hero-visual">
+        <HeroSignals />
       </div>
     </div>
 
@@ -68,6 +61,10 @@ const reasons = [
       <SearchShift />
     </div>
   </section>
+
+  <ThreeMeasures />
+  <SampleAudit />
+  <AuditComparison />
 
   <!-- SERVICES -->
   <section class="section on-white" aria-labelledby="services-title">
@@ -154,15 +151,11 @@ const reasons = [
 
 <script>
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Limited parallax on the hero star.
-  const art = document.querySelector<HTMLElement>('[data-parallax]');
   // Process timeline: the rail fills as the section scrolls through the viewport.
   const tl = document.querySelector<HTMLElement>('[data-timeline]');
   let ticking = false;
   const update = () => {
     ticking = false;
-    const y = Math.min(window.scrollY, 1000);
-    if (art) art.style.transform = `translate3d(0, ${y * 0.16}px, 0)`;
     if (tl) {
       const r = tl.getBoundingClientRect();
       const p = Math.max(0, Math.min(1, (innerHeight * 0.8 - r.top) / (r.height + innerHeight * 0.2)));
@@ -184,20 +177,11 @@ const reasons = [
       radial-gradient(900px 520px at 78% 38%, rgba(16, 36, 61, .95), transparent 70%),
       radial-gradient(600px 300px at 85% 30%, rgba(140, 203, 255, .10), transparent 70%),
       linear-gradient(180deg, transparent 60%, rgba(16, 36, 61, .7)); }
-  .hero-art { position: absolute; z-index: 0; right: max(-8vw, calc((100vw - var(--max)) / 2 - 220px)); top: 50%; width: min(60vw, 700px); aspect-ratio: 1; margin-top: calc(min(60vw, 700px) / -2); will-change: transform; opacity: .85; }
-  .orbits { position: absolute; inset: 0; fill: none; stroke: var(--silver); stroke-opacity: .16; stroke-width: 1; overflow: visible; }
-  .orbits .dash { stroke-opacity: .08; stroke-dasharray: 2 7; }
-  .orbits .sat { fill: var(--ice); stroke: none; }
-  .spin-slow { transform-origin: 300px 300px; animation: spin 160s linear infinite; }
-  .spin-rev { transform-origin: 300px 300px; animation: spin 110s linear infinite reverse; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .glow { position: absolute; inset: 28%; border-radius: 50%; background: radial-gradient(closest-side, rgba(140, 203, 255, .2), transparent); }
-  .hero-art :global(.big-star) { position: absolute; left: 50%; top: 50%; width: 30%; height: 30%; transform: translate(-50%, -50%); opacity: .55; filter: drop-shadow(0 0 30px rgba(140, 203, 255, .35)); }
-  .hero-grid { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
-  .kicker { display: inline-flex; align-items: center; gap: .6rem; font: 500 .78rem var(--font-display); letter-spacing: .18em; text-transform: uppercase; color: var(--ice); margin-bottom: 1.6rem; padding: .45rem .8rem .45rem .6rem; border: 1px solid rgba(140, 203, 255, .25); border-radius: 999px; background: rgba(140, 203, 255, .05); }
-  .hero h1 { font-size: clamp(2.6rem, 5.6vw, 4.6rem); max-width: 13ch; margin-bottom: 1.5rem; }
+  .hero-grid { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  .kicker { display: inline-flex; align-items: center; gap: .6rem; font: 500 .74rem/1.4 var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--ice); margin-bottom: 1.6rem; padding: .45rem .8rem .45rem .6rem; border: 1px solid rgba(140, 203, 255, .25); border-radius: 999px; background: rgba(140, 203, 255, .05); }
+  .hero h1 { font-size: clamp(2.5rem, 5.2vw, 4.4rem); max-width: 14ch; margin-bottom: 1.5rem; }
   .hero .lead { max-width: 33rem; margin-bottom: 2.3rem; }
-  .hero-console { display: flex; justify-content: flex-end; }
+  .hero-visual { min-width: 0; }
   .platforms { position: relative; z-index: 2; margin-top: clamp(3rem, 8vh, 5rem); padding-top: 1.5rem; border-top: 1px solid var(--line-dark); display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 2.4rem; }
   .platforms > span { font: 500 .72rem var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--silver); opacity: .75; }
   .platforms ul { display: flex; flex-wrap: wrap; gap: .5rem 2rem; list-style: none; margin: 0; padding: 0; }
@@ -205,11 +189,8 @@ const reasons = [
   @media (max-width: 960px) {
     .hero { min-height: auto; padding-top: 3.5rem; }
     .hero-grid { grid-template-columns: minmax(0, 1fr); }
-    .hero-console { justify-content: stretch; }
-    .hero-console :global(.console) { max-width: none; }
-    .hero-art { width: 120vw; right: -60vw; top: 2%; margin-top: 0; opacity: .3; }
+    .hero-visual { max-width: 520px; width: 100%; margin: 1rem auto 0; }
   }
-  @media (prefers-reduced-motion: reduce) { .spin-slow, .spin-rev { animation: none; } }
 
   /* Shared intro patterns */
   .intro-block { max-width: 46rem; margin-bottom: clamp(2.5rem, 6vw, 4.5rem); }

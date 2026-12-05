@@ -22,7 +22,7 @@ const serviceSchema = {
   })),
 };
 ---
-<Base title="Services" description="AI Search Audits, website content optimization, technical SEO, schema markup, business authority, competitor analysis, implementation coordination, and ongoing visibility reviews." schema={[serviceSchema]}>
+<Base title="Services" description="AI search audits, content optimization, technical SEO, structured data, business authority, competitor analysis and implementation support, in plain language." schema={[serviceSchema]}>
   <PageHero
     eyebrow="Services"
     title="Practical work that makes your business easier to understand."
@@ -75,12 +75,12 @@ const serviceSchema = {
             </header>
             <div class="trio spot" data-reveal>
               <section>
-                <h3>What it involves</h3>
-                <ul class="dash">{s.involves.map((x) => <li>{x}</li>)}</ul>
+                <h3>The problem it solves</h3>
+                <p>{s.problem}</p>
               </section>
               <section>
-                <h3>Why it matters</h3>
-                <p>{s.matters}</p>
+                <h3>What the work involves</h3>
+                <ul class="dash">{s.involves.map((x) => <li>{x}</li>)}</ul>
               </section>
               <section class="receive">
                 <h3>What you receive</h3>

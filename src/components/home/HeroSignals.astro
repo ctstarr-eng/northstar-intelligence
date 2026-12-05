@@ -1,0 +1,150 @@
+---
+// Hero visual: a North Star at the centre of the signals AI-assisted search reads about a
+// business. Constellation lines carry "signal" toward the star; each node carries a small
+// strength meter. Purely illustrative: the figure says so and claims no measured result.
+import StarMark from '../StarMark.astro';
+
+interface Node { id: string; label: string; detail: string; a: number; r: number; level: number; pos: 'above' | 'below'; align: 'start' | 'center' }
+// a = angle in degrees (0 = right, -90 = top); r = radius as a fraction of the half-width.
+const nodes: Node[] = [
+  { id: 'tech', label: 'Technical health', detail: 'Can it be reached and read?', a: -140, r: 0.78, level: 4, pos: 'above', align: 'center' },
+  { id: 'content', label: 'Website content', detail: 'Is what you offer clear?', a: -48, r: 0.72, level: 3, pos: 'above', align: 'center' },
+  { id: 'schema', label: 'Structured data', detail: 'Are the facts machine-readable?', a: 28, r: 0.76, level: 2, pos: 'below', align: 'center' },
+  { id: 'listings', label: 'Business listings', detail: 'Do details match everywhere?', a: 98, r: 0.5, level: 3, pos: 'below', align: 'center' },
+  { id: 'reviews', label: 'Reviews & mentions', detail: 'What do others say?', a: 168, r: 0.82, level: 4, pos: 'below', align: 'start' },
+];
+const C = 260; // SVG centre (viewBox 0 0 520 520)
+const R = 240; // usable radius
+const pt = (n: Node) => {
+  const rad = (n.a * Math.PI) / 180;
+  return { x: C + Math.cos(rad) * n.r * R, y: C + Math.sin(rad) * n.r * R, left: 50 + Math.cos(rad) * n.r * (R / 520) * 100, top: 50 + Math.sin(rad) * n.r * (R / 520) * 100 };
+};
+const P = nodes.map((n) => ({ ...n, ...pt(n) }));
+// Constellation links between neighbouring signals (forms a ring around the star).
+const links = P.map((p, i) => [p, P[(i + 1) % P.length]!] as const);
+const ticks = Array.from({ length: 72 }, (_, i) => i);
+---
+<figure class="hs" data-signals aria-label="Illustration: a North Star at the centre of five signals that AI-assisted and traditional search read about a business: technical health, website content, structured data, business listings, and reviews and mentions. Example only.">
+  <div class="sweep" aria-hidden="true"></div>
+  <svg class="hs-svg" viewBox="0 0 520 520" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="hs-core" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#8CCBFF" stop-opacity=".35" />
+        <stop offset="1" stop-color="#8CCBFF" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+    <circle cx={C} cy={C} r="120" fill="url(#hs-core)" />
+    <!-- orbits -->
+    <circle class="orbit" cx={C} cy={C} r={R * 0.36} />
+    <circle class="orbit faint" cx={C} cy={C} r={R * 0.66} />
+    <circle class="orbit dashed" cx={C} cy={C} r={R * 0.86} />
+    <!-- compass ring -->
+    <g class="compass">
+      <circle class="orbit" cx={C} cy={C} r={R + 8} />
+      {ticks.map((i) => {
+        const a = (i / 72) * Math.PI * 2; const long = i % 9 === 0; const r1 = R + 8, r2 = long ? R - 2 : R + 3;
+        return <line class:list={['tick', { long }]} x1={C + Math.cos(a) * r1} y1={C + Math.sin(a) * r1} x2={C + Math.cos(a) * r2} y2={C + Math.sin(a) * r2} />;
+      })}
+    </g>
+    <text class="north" x={C} y={C - R - 16} text-anchor="middle">N</text>
+    <!-- constellation ring -->
+    {links.map(([a, b], i) => <line class="link" x1={a.x} y1={a.y} x2={b.x} y2={b.y} style={`--i:${i}`} pathLength="1" />)}
+    <!-- signal lines into the star -->
+    {P.map((p, i) => (
+      <g style={`--i:${i}`}>
+        <line class="ray" x1={p.x} y1={p.y} x2={C} y2={C} pathLength="1" />
+        <line class="flow" x1={p.x} y1={p.y} x2={C} y2={C} pathLength="100" />
+      </g>
+    ))}
+    {P.map((p, i) => (
+      <g class="node" style={`--i:${i}`}>
+        <circle cx={p.x} cy={p.y} r="11" class="halo" />
+        <rect x={p.x - 4.5} y={p.y - 4.5} width="9" height="9" transform={`rotate(45 ${p.x} ${p.y})`} />
+      </g>
+    ))}
+  </svg>
+
+  <div class="core" aria-hidden="true"><StarMark size={84} /></div>
+
+  {P.map((p, i) => (
+    <div class:list={['lbl', p.pos, p.align]} style={`left:${p.left}%;top:${p.top}%;--i:${i}`} aria-hidden="true">
+      <span class="name">{p.label}</span>
+      <span class="detail">{p.detail}</span>
+      <span class="meter" style={`--lv:${p.level}`}>{[1, 2, 3, 4, 5].map((s) => <i class:list={{ on: s <= p.level }} />)}</span>
+    </div>
+  ))}
+
+  <figcaption>Signals search reads about a business <span>· example</span></figcaption>
+</figure>
+
+<script>
+  // Start the draw-in when the figure is first visible.
+  document.querySelectorAll<HTMLElement>('[data-signals]').forEach((el) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) { el.classList.add('on'); return; }
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { el.classList.add('on'); io.disconnect(); } }, { threshold: 0.2 });
+    io.observe(el);
+  });
+</script>
+
+<style>
+  .hs { position: relative; margin: 0 0 2rem; width: 100%; max-width: 560px; aspect-ratio: 1; margin-inline: auto; color: var(--silver); }
+  .hs-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .orbit { fill: none; stroke: var(--silver); stroke-opacity: .16; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .orbit.faint { stroke-opacity: .09; }
+  .orbit.dashed { stroke-dasharray: 2 6; stroke-opacity: .22; }
+  .tick { stroke: var(--silver); stroke-opacity: .22; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .tick.long { stroke: var(--ice); stroke-opacity: .55; }
+  .north { font: 500 12px var(--font-display); letter-spacing: .2em; fill: var(--ice); }
+  .compass { transform-origin: 260px 260px; }
+  .link { stroke: var(--silver); stroke-opacity: .22; stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .ray { stroke: var(--ice); stroke-opacity: .32; stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .flow { stroke: #DDF0FF; stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 3 97; stroke-dashoffset: 100; opacity: 0; }
+  .node rect { fill: var(--navy); stroke: var(--ice); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .node .halo { fill: rgba(140, 203, 255, .1); stroke: none; }
+  .node { opacity: 0; }
+  .sweep { position: absolute; inset: 4%; border-radius: 50%; opacity: 0; background: conic-gradient(from 0deg, transparent 0 78%, rgba(140, 203, 255, .02) 86%, rgba(140, 203, 255, .11) 100%);
+    mask: radial-gradient(closest-side, transparent 18%, #000 20%, #000 98%, transparent 100%); -webkit-mask: radial-gradient(closest-side, transparent 18%, #000 20%, #000 98%, transparent 100%); }
+  .core { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 17%; aspect-ratio: 1; display: grid; place-items: center; filter: drop-shadow(0 0 22px rgba(140, 203, 255, .45)); }
+  .core :global(svg) { width: 100%; height: 100%; }
+
+  .lbl { position: absolute; display: grid; gap: .15rem; width: max-content; max-width: 11rem; opacity: 0; --dy: 16px; }
+  .lbl.center { text-align: center; justify-items: center; }
+  .lbl.above.center { transform: translate(-50%, calc(-100% - var(--dy))); }
+  .lbl.below.center { transform: translate(-50%, var(--dy)); }
+  .lbl.below.start { transform: translate(-14px, var(--dy)); }
+  .lbl.above.start { transform: translate(-14px, calc(-100% - var(--dy))); }
+  .name { font: 600 .9rem/1.2 var(--font-head); color: var(--cloud); }
+  .detail { font-size: .74rem; line-height: 1.35; color: var(--silver); opacity: .8; }
+  .meter { display: flex; gap: 3px; margin-top: .3rem; }
+  .meter i { width: 14px; height: 3px; background: rgba(199, 209, 220, .2); transform-origin: left; }
+  .meter i.on { background: var(--ice); }
+  figcaption { position: absolute; left: 0; right: 0; text-align: center; top: calc(100% + .6rem); font: 500 .68rem var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--silver); opacity: .7; }
+  figcaption span { color: var(--ice); }
+
+  /* Draw-in */
+  .hs.on .link { transition: stroke-dashoffset 1.2s var(--ease) calc(.9s + var(--i) * .12s); stroke-dashoffset: 0; }
+  .hs.on .ray { transition: stroke-dashoffset 1s var(--ease) calc(.4s + var(--i) * .12s); stroke-dashoffset: 0; }
+  .hs.on .node { transition: opacity .6s var(--ease) calc(.3s + var(--i) * .12s); opacity: 1; }
+  .hs.on .lbl { transition: opacity .7s var(--ease) calc(.6s + var(--i) * .12s); opacity: 1; }
+  .hs.on .sweep { transition: opacity 1.5s 1.2s; opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hs.on .compass { animation: hs-spin 240s linear infinite; }
+    .hs.on .sweep { animation: hs-spin 14s linear infinite; }
+    .hs.on .flow { opacity: .9; animation: hs-flow 4.2s cubic-bezier(.45, 0, .2, 1) infinite; animation-delay: calc(2s + var(--i) * .8s); }
+    .hs.on .meter i.on { animation: hs-meter .5s var(--ease) both; animation-delay: calc(1.1s + var(--i) * .12s); }
+  }
+  @keyframes hs-spin { to { transform: rotate(360deg); } }
+  @keyframes hs-flow { 0% { stroke-dashoffset: 100; } 60%, 100% { stroke-dashoffset: 0; } }
+  @keyframes hs-meter { from { transform: scaleX(0); } }
+  @media (prefers-reduced-motion: reduce) {
+    .link, .ray { stroke-dashoffset: 0; } .node, .lbl, .sweep { opacity: 1; }
+  }
+
+  @media (max-width: 560px) {
+    .name { font-size: .76rem; }
+    .detail { display: none; }
+    .lbl { max-width: 7.5rem; --dy: 11px; }
+    .meter i { width: 10px; }
+    figcaption { font-size: .6rem; letter-spacing: .12em; }
+  }
+</style>

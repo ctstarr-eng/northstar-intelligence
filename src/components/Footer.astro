@@ -25,7 +25,7 @@ const { email, phone, location } = site.contact;
         <li><a href={url()}>Home</a></li>
         {nav.map((n) => <li><a href={url(n.href)}>{n.label}</a></li>)}
         <li><a href={url('audit')}>Free Audit</a></li>
-        <li><a href={url('contact')}>Contact</a></li>
+        <li><a href={url('privacy')}>Privacy</a></li>
       </ul>
     </nav>
 
@@ -42,9 +42,10 @@ const { email, phone, location } = site.contact;
     <div class="col">
       <h2>Contact</h2>
       <ul class="contact">
-        <li><Icon name="mail" size={18} />{email ? <a href={`mailto:${email}`}>{email}</a> : <span class="ph">Email address</span>}</li>
-        <li><Icon name="phone" size={18} />{phone ? <a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a> : <span class="ph">Phone number</span>}</li>
-        <li><Icon name="pin" size={18} />{location ? <span>{location}</span> : <span class="ph">Location / service area</span>}</li>
+        {email && <li><Icon name="mail" size={18} /><a href={`mailto:${email}`}>{email}</a></li>}
+        {phone && <li><Icon name="phone" size={18} /><a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a></li>}
+        {location && <li><Icon name="pin" size={18} /><span>{location}</span></li>}
+        {!email && !phone && <li><Icon name="mail" size={18} /><a href={url('contact')}>Send us a message</a></li>}
       </ul>
       {socials.length > 0 && (
         <ul class="social">{socials.map(([k, v]) => <li><a href={v} target="_blank" rel="noopener">{socialNames[k] ?? k}</a></li>)}</ul>
@@ -69,7 +70,6 @@ const { email, phone, location } = site.contact;
   .col a:hover { color: var(--cloud); text-decoration: underline; text-underline-offset: 3px; }
   .contact li { display: flex; gap: .6rem; align-items: flex-start; line-height: 1.45; }
   .contact :global(.icon) { flex: none; margin-top: 1px; color: var(--slate-text); }
-  .ph { color: #E8C98E; border-bottom: 1px dashed rgba(232, 201, 142, .55); }
   .social { margin-top: 1.4rem; }
   .bottom { border-top: 1px solid var(--line-dark); padding-block: 1.6rem 2.2rem; display: flex; justify-content: space-between; gap: 1rem 3rem; flex-wrap: wrap; font-size: .8rem; color: var(--silver); }
   .bottom p { margin: 0; opacity: .75; }

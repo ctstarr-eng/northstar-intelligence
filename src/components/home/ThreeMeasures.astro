@@ -1,0 +1,99 @@
+---
+// Explains the three different things "visibility" can mean, and which work covers each.
+import RevealText from '../RevealText.astro';
+const measures = [
+  {
+    k: 'readiness',
+    n: '01',
+    t: 'AI search readiness',
+    q: 'Can AI-assisted search understand your website?',
+    d: 'Whether your pages clearly state who you are, what you offer and where, in a form machines can read: structured data, clear headings, direct answers to common questions, and content that does not depend on scripts to appear.',
+    cover: 'Free automated audit',
+    tone: 'ice',
+  },
+  {
+    k: 'seo',
+    n: '02',
+    t: 'Traditional search optimization',
+    q: 'Can search engines find, crawl and rank your pages?',
+    d: 'The established fundamentals: crawlability, page titles and descriptions, site structure, mobile usability, performance and links. They still matter, and they feed AI-assisted search too.',
+    cover: 'Free audit (core checks) · comprehensive audit (in depth)',
+    tone: 'silver',
+  },
+  {
+    k: 'observed',
+    n: '03',
+    t: 'Observed AI answers',
+    q: 'What do AI tools actually say when customers ask?',
+    d: 'We run agreed searches on platforms such as ChatGPT, Google AI Overviews and Perplexity, and record the date, platform, query and answer. Readiness makes a good answer more likely; only testing shows what is said today.',
+    cover: 'Comprehensive audit only',
+    tone: 'navy',
+  },
+];
+---
+<section class="section on-white measures" aria-labelledby="measures-title">
+  <div class="container">
+    <div class="m-head">
+      <span class="eyebrow">How we evaluate visibility</span>
+      <RevealText id="measures-title" text="Three different questions. We keep them separate." />
+      <p class="lead" data-reveal>“Visibility” can mean several things. Mixing them up leads to vague advice and claims no one can check, so every finding we report says which of these it belongs to.</p>
+    </div>
+
+    <ol class="strata">
+      {measures.map((m, i) => (
+        <li class={`m-${m.k} tone-${m.tone}`} data-reveal style={`--d:${i * 0.1}s`}>
+          <div class="glyph" aria-hidden="true">
+            {m.k === 'readiness' && (
+              <svg viewBox="0 0 64 64"><rect x="14" y="8" width="36" height="48" /><path d="M22 20h12M22 27h20M22 34h16" /><path class="acc" d="M26 44l-4 4 4 4M38 44l4 4-4 4" /><path class="acc fill" d="M50 4l1.6 4.4L56 10l-4.4 1.6L50 16l-1.6-4.4L44 10l4.4-1.6z" /></svg>
+            )}
+            {m.k === 'seo' && (
+              <svg viewBox="0 0 64 64"><path d="M8 14h4M8 30h4M8 46h4" class="acc" /><rect x="18" y="10" width="38" height="8" /><rect x="18" y="26" width="30" height="8" /><rect x="18" y="42" width="22" height="8" /></svg>
+            )}
+            {m.k === 'observed' && (
+              <svg viewBox="0 0 64 64"><path d="M8 12h48v30H30l-10 10V42H8z" /><path d="M16 22h32M16 30h22" /><circle class="acc" cx="46" cy="46" r="7" /><path class="acc" d="M51 51l6 6" /></svg>
+            )}
+          </div>
+          <span class="n">{m.n}</span>
+          <h3>{m.t}</h3>
+          <p class="q">{m.q}</p>
+          <p class="d">{m.d}</p>
+          <p class="cover"><span>Covered by</span>{m.cover}</p>
+        </li>
+      ))}
+    </ol>
+
+    <p class="m-rule" data-reveal>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" /></svg>
+      <span><strong>Our rule:</strong> we never say a business appears, or does not appear, in an AI-generated answer unless we have run that search and recorded what came back. AI answers also vary by person, place and time, so results are reported as observations, not guarantees.</span>
+    </p>
+  </div>
+</section>
+
+<style>
+  .m-head { max-width: 46rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+  .m-head :global(h2) { margin: .8rem 0 1rem; }
+  .strata { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line-light-strong); }
+  .strata li { position: relative; padding: 2rem clamp(1.25rem, 2.5vw, 2.25rem) 2rem 0; display: flex; flex-direction: column; transition-delay: var(--d); }
+  .strata li + li { padding-left: clamp(1.25rem, 2.5vw, 2.25rem); border-left: 1px solid var(--line-light); }
+  .strata li::before { content: ''; position: absolute; top: -1px; left: 0; width: 56px; height: 3px; background: var(--c); }
+  .strata li + li::before { left: clamp(1.25rem, 2.5vw, 2.25rem); }
+  .tone-ice { --c: var(--ice); } .tone-silver { --c: var(--silver); } .tone-navy { --c: var(--navy); }
+  .glyph { width: 56px; height: 56px; margin-bottom: 1.4rem; color: var(--navy); }
+  .glyph svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+  .glyph .acc { stroke: #3B8BD0; } .glyph .fill { fill: #3B8BD0; stroke: none; }
+  .n { font: 500 .74rem var(--font-display); letter-spacing: .14em; color: var(--slate-text); }
+  .strata h3 { font-size: 1.3rem; margin: .4rem 0 .7rem; }
+  .q { font: 600 1.02rem/1.45 var(--font-head); color: var(--deep); margin-bottom: .8rem; }
+  .d { font-size: .96rem; color: var(--slate-text); margin-bottom: 1.4rem; }
+  .cover { margin-top: auto; padding-top: 1rem; border-top: 1px dashed var(--line-light-strong); font-size: .88rem; font-weight: 600; color: var(--navy); display: grid; gap: .2rem; }
+  .cover span { font: 500 .68rem var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--slate-text); }
+  .m-rule { margin: clamp(2rem, 4vw, 3rem) 0 0; display: flex; gap: 1rem; align-items: flex-start; padding: 1.3rem 1.5rem; background: var(--navy); color: var(--silver); font-size: .95rem; }
+  .m-rule svg { flex: none; width: 20px; height: 20px; fill: var(--ice); margin-top: .2rem; }
+  .m-rule strong { color: var(--cloud); }
+  @media (max-width: 900px) {
+    .strata { grid-template-columns: minmax(0, 1fr); }
+    .strata li, .strata li + li { padding: 2rem 0; border-left: 0; }
+    .strata li + li { border-top: 1px solid var(--line-light); }
+    .strata li + li::before { left: 0; }
+  }
+</style>

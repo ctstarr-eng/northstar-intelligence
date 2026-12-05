@@ -50,14 +50,21 @@ const { email, phone, location, responseTime } = site.contact;
           <p>Run the free preliminary audit. It scores your site across five categories and highlights the three biggest opportunities in about a minute.</p>
           <a class="btn btn-primary" href="/audit">Run a free audit <Icon name="arrow" /></a>
         </div>
-        <div class="block direct">
-          <h2>Reach us directly</h2>
-          <ul>
-            <li><Icon name="mail" size={18} />{email ? <a href={`mailto:${email}`}>{email}</a> : <span class="ph">Email address to be added</span>}</li>
-            <li><Icon name="phone" size={18} />{phone ? <a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a> : <span class="ph">Phone number to be added</span>}</li>
-            {location && <li><Icon name="pin" size={18} />{location}</li>}
-          </ul>
-        </div>
+        {(email || phone || location) ? (
+          <div class="block direct">
+            <h2>Reach us directly</h2>
+            <ul>
+              {email && <li><Icon name="mail" size={18} /><a href={`mailto:${email}`}>{email}</a></li>}
+              {phone && <li><Icon name="phone" size={18} /><a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a></li>}
+              {location && <li><Icon name="pin" size={18} />{location}</li>}
+            </ul>
+          </div>
+        ) : (
+          <div class="block direct">
+            <h2>What happens next</h2>
+            <p>Your message is sent straight to us, and we reply by email{responseTime ? ` ${responseTime}` : ''}.</p>
+          </div>
+        )}
       </aside>
     </div>
   </section>
@@ -109,6 +116,5 @@ const { email, phone, location, responseTime } = site.contact;
   .direct li { display: flex; gap: .65rem; align-items: center; font-size: .95rem; }
   .direct :global(.icon) { color: var(--navy); flex: none; }
   .direct a { color: var(--navy); font-weight: 600; }
-  .ph { color: #7A5A22; border-bottom: 1px dashed #B5873A; }
   @media (max-width: 960px) { .grid { grid-template-columns: minmax(0, 1fr); } .info { padding-top: 1rem; } }
 </style>

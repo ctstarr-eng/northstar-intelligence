@@ -1,0 +1,98 @@
+---
+// Free automated assessment vs comprehensive audit. Used on the home and audit pages.
+import RevealText from './RevealText.astro';
+import Icon from './Icon.astro';
+import { url } from '../lib/url';
+
+interface Props { tone?: 'cloud' | 'white'; showCta?: boolean }
+const { tone = 'cloud', showCta = true } = Astro.props;
+const rows: { k: string; free: string | string[]; full: string | string[] }[] = [
+  { k: 'Who does it', free: 'Automated, with fixed scoring rules. AI only writes the plain-language summary.', full: 'Northstar, by hand, using the automated results as a starting point.' },
+  { k: 'What is examined', free: 'Up to ten public pages, robots.txt and sitemap: technical foundation, content, authority signals, AI search readiness and positioning.', full: 'Your whole website, business listings and directories, reviews and mentions, and the competitors that matter to you.' },
+  { k: 'AI answers', free: 'Not tested.', full: 'Agreed searches run on AI platforms, each recorded with the date, platform, query and answer.' },
+  {
+    k: 'What you receive',
+    free: ['Overall and category scores', 'The three biggest opportunities', 'A private report link, also emailed'],
+    full: ['Findings with supporting evidence', 'Technical and content issues, ranked', 'A business information consistency review', 'Prioritized recommendations', 'Practical next steps and a walkthrough call'],
+  },
+  { k: 'Cost', free: 'Free.', full: 'Quoted after a short conversation about scope. No obligation.' },
+];
+---
+<section class:list={['section', tone === 'cloud' ? 'on-cloud' : 'on-white', 'cmp']} aria-labelledby="cmp-title">
+  <div class="container">
+    <div class="c-head">
+      <RevealText id="cmp-title" text="Start free. Go deeper when it’s useful." />
+      <p class="lead" data-reveal>The free assessment is a quick, honest first look. The comprehensive audit is where we investigate, test and plan with you.</p>
+    </div>
+    <div class="tbl" data-reveal>
+      <table>
+        <thead>
+          <tr>
+            <td></td>
+            <th scope="col"><span class="tag">Free · about a minute</span>Free AI Search Audit</th>
+            <th scope="col" class="col-full"><span class="tag">Scoped with you</span>Comprehensive audit</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr>
+              <th scope="row">{r.k}</th>
+              {[r.free, r.full].map((v, i) => (
+                <td class={i ? 'col-full' : ''} data-col={i ? 'Comprehensive audit' : 'Free AI Search Audit'}>
+                  {Array.isArray(v) ? <ul>{v.map((x) => <li><Icon name="check" size={15} />{x}</li>)}</ul> : v === 'Not tested.' ? <span class="nt">{v}</span> : v}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+        {showCta && (
+          <tfoot>
+            <tr>
+              <td></td>
+              <td><a class="btn btn-navy" href={url('audit')}>Run the free audit <Icon name="arrow" /></a></td>
+              <td class="col-full"><a class="btn btn-ghost-light" href={url('contact')}>Ask about a comprehensive audit</a></td>
+            </tr>
+          </tfoot>
+        )}
+      </table>
+    </div>
+    <p class="note" data-reveal>Neither option can guarantee rankings, mentions in AI answers, leads or revenue. Both show you what can be improved, and why.</p>
+  </div>
+</section>
+
+<style>
+  .c-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem 4rem; align-items: end; margin-bottom: clamp(2rem, 4vw, 3rem); }
+  .c-head :global(h2) { margin: 0; }
+  .c-head .lead { margin: 0; }
+  .tbl { background: var(--white); border: 1px solid var(--line-light); }
+  table { width: 100%; border-collapse: collapse; }
+  thead th { text-align: left; vertical-align: bottom; padding: 1.6rem 1.5rem 1.2rem; font: 700 1.25rem/1.25 var(--font-head); color: var(--navy); border-bottom: 2px solid var(--navy); width: 38%; }
+  thead td { width: 24%; border-bottom: 2px solid var(--navy); }
+  .tag { display: block; margin-bottom: .5rem; font: 500 .68rem var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--slate-text); }
+  thead th.col-full .tag { color: #3B6E9C; }
+  tbody th { text-align: left; vertical-align: top; padding: 1.1rem 1.5rem; font: 500 .72rem/1.7 var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--slate-text); }
+  tbody td { vertical-align: top; padding: 1.1rem 1.5rem; font-size: .95rem; color: var(--deep); }
+  tbody tr + tr > * { border-top: 1px solid var(--line-light); }
+  td.col-full, th.col-full { background: linear-gradient(180deg, rgba(140, 203, 255, .07), rgba(140, 203, 255, .03)); }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+  li { display: flex; gap: .5rem; align-items: flex-start; }
+  li :global(.icon) { flex: none; margin-top: .3rem; color: #3B8BD0; }
+  .nt { color: var(--slate-text); font-style: italic; }
+  tfoot td { padding: 1.3rem 1.5rem 1.6rem; border-top: 1px solid var(--line-light); }
+  .note { margin: 1.4rem 0 0; font-size: .88rem; color: var(--slate-text); }
+  @media (max-width: 860px) {
+    .c-head { grid-template-columns: minmax(0, 1fr); }
+    table, thead, tbody, tfoot, tr, th, td { display: block; width: auto !important; }
+    thead { display: none; }
+    tbody tr { padding: 1.1rem 1.1rem .4rem; }
+    tbody tr + tr { border-top: 1px solid var(--line-light); }
+    tbody tr + tr > * { border-top: 0; }
+    tbody th { padding: 0 0 .6rem; }
+    tbody td { padding: .7rem .9rem; margin-bottom: .6rem; border: 1px solid var(--line-light); }
+    tbody td::before { content: attr(data-col); display: block; margin-bottom: .35rem; font: 600 .78rem var(--font-head); color: var(--navy); }
+    tfoot tr { display: grid; gap: .7rem; padding: 1.1rem; }
+    tfoot td { padding: 0; border: 0; }
+    tfoot td:empty { display: none; }
+    tfoot .btn { width: 100%; justify-content: center; }
+  }
+</style>

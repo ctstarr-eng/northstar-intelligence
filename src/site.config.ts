@@ -21,6 +21,16 @@ export const site = {
     responseTime: '', // e.g. 'within 3 business days'
   },
 
+  // Founder profile on the About page. It is shown only when name and bio are filled in.
+  // Use real, verifiable details only. photo: a path in public/, e.g. '/founder.jpg'.
+  founder: {
+    name: '',
+    role: '', // e.g. 'Founder'
+    bio: '',
+    photo: '',
+    linkedin: '',
+  },
+
   social: {
     linkedin: '',
     x: '',

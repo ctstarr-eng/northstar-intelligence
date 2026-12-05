@@ -6,6 +6,15 @@ import AuditCTA from '../components/AuditCTA.astro';
 import StarMark from '../components/StarMark.astro';
 import { site } from '../site.config';
 
+const founder = site.founder;
+const hasFounder = !!(founder.name.trim() && founder.bio.trim());
+const steps = [
+  { t: 'Observe before advising', d: 'We look at your website, your listings and, where agreed, what AI tools actually say, before suggesting anything.' },
+  { t: 'Keep evidence and opinion apart', d: 'Each finding shows what we saw and where. Recommendations are clearly marked as our judgement.' },
+  { t: 'Prioritize honestly', d: 'Not everything is worth doing. We rank work by likely impact and effort, and say when something can wait.' },
+  { t: 'Work with what you have', d: 'No rebuild or change of website provider required. We write instructions your current team can follow.' },
+  { t: 'Check the result', d: 'After changes go live, we re-check them against the original baseline and report what changed, including what did not.' },
+];
 const values = [
   { t: 'Analytical thinking', d: 'We look carefully before we recommend. Observations come first; conclusions follow from evidence.' },
   { t: 'Research-driven strategy', d: 'Search platforms change frequently. We keep our approach grounded in current, observable behavior rather than assumptions.' },
@@ -55,24 +64,38 @@ const values = [
     </div>
   </section>
 
-  <section class="section on-white" aria-labelledby="team-title">
-    <div class="container team">
+  <section class="section on-dark method" aria-labelledby="method-title">
+    <div class="container m-grid">
       <div>
-        <RevealText id="team-title" text="The people behind Northstar." />
+        <span class="eyebrow">Our approach</span>
+        <RevealText id="method-title" text="How the work is done." />
+        <p class="lead" data-reveal>Every engagement follows the same disciplined path, so you can see how each recommendation was reached and check it for yourself.</p>
       </div>
-      <div class="founder" data-reveal>
-        <div class="portrait" aria-hidden="true"><StarMark size={44} tone="light" /></div>
-        <div class="placeholder">
-          <strong>Editable placeholder: founder profile</strong>
-          Add the founder’s name, title, photo, and a short factual biography here: relevant background, areas of focus, and why they started Northstar Intelligence. Include only real, verifiable details. Edit in <code>src/pages/about.astro</code>.
-        </div>
-      </div>
-      <div class="placeholder story" data-reveal>
-        <strong>Editable placeholder: company story</strong>
-        Optional: when and where Northstar Intelligence was founded, and the experience that informs its approach. Leave this out until you have details you are comfortable publishing.
-      </div>
+      <ol class="path">
+        {steps.map((st, i) => (
+          <li data-reveal style={`--d:${i * 0.08}s`}>
+            <span class="pt" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 1l2 7 7 2-7 2-2 7-2-7-7-2 7-2z" /></svg></span>
+            <div><h3>{st.t}</h3><p>{st.d}</p></div>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
+
+  {hasFounder && (
+    <section class="section on-white" aria-labelledby="founder-title">
+      <div class="container founder">
+        {founder.photo ? <img class="photo" src={founder.photo} alt={`Portrait of ${founder.name}`} width="320" height="400" loading="lazy" /> : <div class="photo ph-art" aria-hidden="true"><StarMark size={56} /></div>}
+        <div>
+          <span class="eyebrow">The person behind the work</span>
+          <h2 id="founder-title">{founder.name}</h2>
+          {founder.role && <p class="role">{founder.role}, {site.name}</p>}
+          {founder.bio.split(/\n\n+/).map((para) => <p>{para}</p>)}
+          {founder.linkedin && <a class="text-link" href={founder.linkedin} target="_blank" rel="noopener">LinkedIn profile</a>}
+        </div>
+      </div>
+    </section>
+  )}
 
   <AuditCTA />
 </Base>
@@ -88,10 +111,20 @@ const values = [
   .values .mono { font-size: .78rem; color: var(--slate-text); }
   .values h3 { font-size: 1.15rem; margin: .8rem 0 .5rem; }
   .values p { font-size: .94rem; }
-  .team { display: grid; gap: 2rem; }
-  .founder { display: grid; grid-template-columns: 160px 1fr; gap: 1.5rem; align-items: start; max-width: 860px; }
-  .portrait { aspect-ratio: 4 / 5; background: var(--navy); display: grid; place-items: center; }
-  .story { max-width: 860px; }
+  .m-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: start; }
+  .m-grid :global(h2) { color: var(--cloud); margin-bottom: 1rem; }
+  .path { list-style: none; margin: 0; padding: 0; position: relative; }
+  .path::before { content: ''; position: absolute; left: 11px; top: 14px; bottom: 14px; width: 1px; background: linear-gradient(180deg, var(--ice), rgba(140, 203, 255, .15)); }
+  .path li { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 1.25rem; padding: .9rem 0 1.5rem; transition-delay: var(--d); }
+  .pt { width: 24px; height: 24px; display: grid; place-items: center; background: var(--navy); }
+  .pt svg { width: 16px; height: 16px; fill: var(--ice); }
+  .path h3 { color: var(--cloud); font-size: 1.15rem; margin-bottom: .3rem; }
+  .path p { margin: 0; font-size: .97rem; }
+  .founder { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: clamp(2rem, 5vw, 4rem); align-items: start; max-width: 980px; }
+  .photo { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: var(--navy); }
+  .ph-art { display: grid; place-items: center; }
+  .role { color: var(--slate-text); margin-top: -.4rem; }
+  @media (max-width: 860px) { .m-grid, .founder { grid-template-columns: minmax(0, 1fr); } .photo { max-width: 220px; } }
   @media (max-width: 1080px) {
     .values { grid-template-columns: 1fr 1fr; row-gap: 2rem; }
     .values li:nth-child(n) { padding-left: 0; border-left: 0; padding-right: 1.4rem; }
@@ -101,6 +134,5 @@ const values = [
   @media (max-width: 560px) {
     .values { grid-template-columns: minmax(0, 1fr); }
     .values li:nth-child(2n) { padding-left: 0; border-left: 0; }
-    .founder { grid-template-columns: minmax(0, 1fr); } .portrait { max-width: 160px; }
   }
 </style>

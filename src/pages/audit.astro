@@ -4,10 +4,11 @@ import Icon from '../components/Icon.astro';
 import Sky from '../components/Sky.astro';
 import RevealText from '../components/RevealText.astro';
 import Turnstile from '../components/Turnstile.astro';
+import AuditComparison from '../components/AuditComparison.astro';
 import { CATEGORIES } from '../server/rubric';
 import '../styles/forms.css';
 ---
-<Base title="Free AI Search Audit" description="Run a free preliminary assessment of your website. In about a minute, see how your site scores on technical foundation, content, authority, AI search readiness and positioning, plus the three biggest opportunities.">
+<Base title="Free AI Search Audit" description="Run a free AI search audit of your website. In about a minute, get scores across five categories and the three biggest opportunities to improve.">
   <section class="hero on-dark">
     <Sky density={0.85} />
     <div class="container hero-grid">
@@ -93,6 +94,8 @@ import '../styles/forms.css';
       </div>
     </div>
   </section>
+
+  <AuditComparison tone="white" />
 </Base>
 
 <script>

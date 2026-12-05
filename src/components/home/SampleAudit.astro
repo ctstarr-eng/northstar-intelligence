@@ -1,0 +1,125 @@
+---
+// Sample of the free audit report, using a clearly fictional business. Mirrors the layout of
+// the real report page so visitors know what they will receive.
+import RevealText from '../RevealText.astro';
+import Icon from '../Icon.astro';
+import ScoreDial from '../report/ScoreDial.astro';
+import { CATEGORIES } from '../../server/rubric';
+import { url } from '../../lib/url';
+
+const scores: Record<string, number> = { technical: 78, content: 61, authority: 55, ai_visibility: 58, competitive: 70 };
+const overall = Math.round(Object.values(scores).reduce((a, b) => a + b, 0) / 5); // equal 20% weights
+const top = [
+  { c: 'AI Search Readiness', t: 'No structured business data', e: 'None of the 9 pages reviewed describe the practice, its address or opening hours in machine-readable form.' },
+  { c: 'Content Quality', t: 'Services are only described in general terms', e: 'The services page lists six treatments in one sentence each, with no page explaining any of them.' },
+  { c: 'Business Authority', t: 'Opening hours differ between pages', e: 'The homepage footer and the contact page show different Saturday hours.' },
+];
+const band = (n: number) => (n >= 75 ? 'Strong' : n >= 50 ? 'Developing' : 'Needs attention');
+const facts = [
+  { k: 'You submit', v: 'Your website address and an email for the results. No phone number, no account, and no access to your website.' },
+  { k: 'We examine', v: 'Up to ten publicly accessible pages, your robots.txt and sitemap, using more than fifty automated checks in five equally weighted categories.' },
+  { k: 'You receive', v: 'An overall score, five category scores, the three biggest opportunities and a private link to your report, usually in about a minute, plus a copy by email.' },
+  { k: 'Not covered', v: 'Whether you currently appear in ChatGPT, Gemini or Google AI Overviews, your reviews, and your competitors. Those belong to the comprehensive audit.' },
+];
+---
+<section class="section on-deep sample" aria-labelledby="sample-title">
+  <div class="container s-split">
+    <div class="s-copy">
+      <span class="eyebrow">The free audit</span>
+      <RevealText id="sample-title" text="What you’ll see in about a minute." />
+      <dl class="facts">
+        {facts.map((f, i) => (
+          <div data-reveal style={`--d:${i * 0.07}s`}><dt>{f.k}</dt><dd>{f.v}</dd></div>
+        ))}
+      </dl>
+      <a class="btn btn-primary" href={url('audit')} data-reveal>Run a Free AI Search Audit <Icon name="arrow" /></a>
+    </div>
+
+    <figure class="report" data-reveal data-sample aria-label={`Illustrative sample report for a fictional business, Harbor & Pine Dental. Overall score ${overall} out of 100.`}>
+      <div class="stamp">Illustrative example · fictional business</div>
+      <header class="r-cover">
+        <div>
+          <span class="r-k">Preliminary AI search assessment</span>
+          <p class="r-name">Harbor &amp; Pine Dental</p>
+          <p class="r-meta">harborandpine.example · 9 pages reviewed</p>
+        </div>
+        <ScoreDial score={overall} size={112} />
+      </header>
+      <div class="r-body">
+        <ul class="bars" aria-label="Category scores">
+          {CATEGORIES.map((c, i) => (
+            <li style={`--v:${scores[c.id]};--i:${i}`}>
+              <span class="b-l">{c.label}</span>
+              <span class="b-n">{scores[c.id]} <small>{band(scores[c.id]!)}</small></span>
+              <span class="b-t" aria-hidden="true"><span class="b-f"></span></span>
+            </li>
+          ))}
+        </ul>
+        <p class="r-k dark">The three biggest opportunities</p>
+        <ol class="top">
+          {top.map((x, i) => (
+            <li><span class="t-n">{i + 1}</span><div><span class="t-c">{x.c}</span><strong>{x.t}</strong><span class="t-e">{x.e}</span></div></li>
+          ))}
+        </ol>
+      </div>
+      <figcaption>Sample layout using made-up data. Your report reflects your own website.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-sample]').forEach((el) => {
+    if (!('IntersectionObserver' in window)) { el.classList.add('go'); return; }
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { el.classList.add('go'); io.disconnect(); } }, { threshold: 0.3 });
+    io.observe(el);
+  });
+</script>
+
+<style>
+  .sample { overflow: hidden; }
+  .s-split { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: center; }
+  .s-copy :global(h2) { color: var(--cloud); margin-bottom: 2rem; }
+  .facts { margin: 0 0 2.2rem; display: grid; }
+  .facts div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line-dark); transition-delay: var(--d); }
+  .facts dt { font: 500 .72rem/1.9 var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--ice); }
+  .facts dd { margin: 0; font-size: .97rem; color: var(--silver); }
+  .facts div:last-child dt { color: var(--silver); opacity: .75; }
+
+  .report { position: relative; margin: 0; background: var(--white); color: var(--deep); box-shadow: 0 60px 120px -50px rgba(0, 0, 0, .8), 0 0 0 1px rgba(199, 209, 220, .12); transform: rotate(-1deg); }
+  .stamp { position: absolute; z-index: 2; top: -14px; right: 18px; background: var(--ice); color: var(--navy); font: 600 .68rem var(--font-display); letter-spacing: .12em; text-transform: uppercase; padding: .45rem .7rem; }
+  .r-cover { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: 1.6rem 1.6rem 1.4rem; background: var(--navy); color: var(--silver);
+    background-image: radial-gradient(260px 140px at 90% 10%, rgba(140, 203, 255, .16), transparent 70%); }
+  .r-k { font: 500 .66rem var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--ice); margin: 0; }
+  .r-k.dark { color: var(--slate-text); margin: 1.6rem 0 .6rem; }
+  .r-name { font: 700 1.5rem/1.2 var(--font-head); color: var(--cloud); margin: .5rem 0 .3rem; }
+  .r-meta { font-size: .8rem; margin: 0; opacity: .8; }
+  .r-body { padding: 1.4rem 1.6rem 1.2rem; }
+  .bars { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
+  .bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: .35rem; font-size: .86rem; }
+  .b-l { font-weight: 600; color: var(--navy); }
+  .b-n { font: 600 .9rem var(--font-head); color: var(--navy); }
+  .b-n small { font: 500 .6rem var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: var(--slate-text); margin-left: .3rem; }
+  .b-t { grid-column: 1 / -1; height: 4px; background: #E6ECF2; overflow: hidden; }
+  .b-f { display: block; height: 100%; width: calc(var(--v) * 1%); background: linear-gradient(90deg, var(--deep), #3B8BD0); transform-origin: left; }
+  .top { list-style: none; margin: 0; padding: 0; }
+  .top li { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: .6rem; padding: .7rem 0; border-top: 1px solid var(--line-light); }
+  .t-n { font: 700 1.05rem var(--font-head); color: var(--navy); }
+  .top div { display: grid; gap: .1rem; }
+  .t-c { font: 500 .62rem var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: #3B6E9C; }
+  .top strong { font: 600 .95rem var(--font-head); color: var(--navy); }
+  .t-e { font-size: .82rem; color: var(--slate-text); line-height: 1.5; }
+  figcaption { padding: .8rem 1.6rem 1.1rem; font-size: .74rem; color: var(--slate-text); border-top: 1px dashed var(--line-light-strong); }
+  @media (prefers-reduced-motion: no-preference) {
+    .b-f { transform: scaleX(0); transition: transform 1.2s var(--ease); transition-delay: calc(.3s + var(--i) * .1s); }
+    .go .b-f { transform: none; }
+  }
+  @media (max-width: 960px) {
+    .s-split { grid-template-columns: minmax(0, 1fr); }
+    .report { transform: none; }
+  }
+  @media (max-width: 520px) {
+    .facts div { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
+    .r-cover { padding: 1.3rem 1.1rem; } .r-body { padding: 1.2rem 1.1rem 1rem; } figcaption { padding-inline: 1.1rem; }
+    .r-name { font-size: 1.25rem; }
+  }
+</style>
